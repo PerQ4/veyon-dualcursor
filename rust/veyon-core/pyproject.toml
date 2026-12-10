@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "veyon-dualcursor-core"
+version = "0.1.0"
+description = "Rust core for Veyon DualCursor"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.maturin]
+module-name = "_veyon_core"
+features = ["pyo3/extension-module"]

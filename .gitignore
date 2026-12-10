@@ -1,0 +1,24 @@
+# исходный архив и распакованный эталон
+src/
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Сборка
+build/
+dist/
+*.spec
+!scripts/*.spec
+rust/veyon-core/target/
+
+# Логи и локальные данные
+*.log
+logs/
+artifacts/ui/config_*.json
