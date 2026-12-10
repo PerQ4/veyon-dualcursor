@@ -27,7 +27,7 @@ py -3.11 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 
-# опционально: собрать Rust-ядро (протокол, HMAC, ключи, discovery)
+# Rust-ядро обязательно
 pip install -r requirements-dev.txt
 scripts\build_native.bat
 
@@ -82,5 +82,5 @@ python -m pytest
 
 ## Дальше
 
-См. `docs/ANALYSIS.md` и `docs/ROADMAP.md`: чанковая передача файлов, heartbeat,
-адаптивный стриминг, TLS, служба Windows, экзаменационный режим.
+См. `docs/ANALYSIS.md` и `docs/ROADMAP.md`: TLS, служба Windows, H.264/NVENC,
+экзаменационный режим, Qt 6 + QML для следующей версии UI.

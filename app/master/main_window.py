@@ -775,7 +775,7 @@ class MasterMainWindow(QMainWindow):
             c.set_selected(bool(conn and conn.online))
         self._update_status_summary()
 
-    def _target_connections(self, fallback_all_online: bool = True) -> List[StudentConnection]:
+    def _target_connections(self, use_all_online_if_none: bool = True) -> List[StudentConnection]:
         selected = [
             self.connections[cid]
             for cid, card in self.cards.items()
@@ -783,14 +783,14 @@ class MasterMainWindow(QMainWindow):
         ]
         if selected:
             return selected
-        if fallback_all_online:
+        if use_all_online_if_none:
             return [c for c in self.connections.values() if c.online]
         return []
 
     # --- Veyon Actions ---
 
     def _open_remote(self, view_only: bool) -> None:
-        targets = self._target_connections(fallback_all_online=False)
+        targets = self._target_connections(use_all_online_if_none=False)
         if not targets:
             online = [c for c in self.connections.values() if c.online]
             if len(online) == 1:
@@ -818,7 +818,7 @@ class MasterMainWindow(QMainWindow):
         win.show()
 
     def _toggle_teacher_cursor(self, active: bool) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         for conn in targets:
             sx = conn.screen_rect.get("x", 0) + conn.screen_rect.get("w", 1280) // 2
             sy = conn.screen_rect.get("y", 0) + conn.screen_rect.get("h", 720) // 2
@@ -828,7 +828,7 @@ class MasterMainWindow(QMainWindow):
         )
 
     def _toggle_lock_screens(self, locked: bool) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         if not targets:
             self.btn_lock.setChecked(False)
             return
@@ -854,7 +854,7 @@ class MasterMainWindow(QMainWindow):
         if start:
             if self._demo_active:
                 self._stop_demo_broadcast()
-            targets = self._target_connections(fallback_all_online=True)
+            targets = self._target_connections(use_all_online_if_none=True)
             if not targets:
                 self.btn_demo_full.setChecked(False)
                 self.btn_demo_win.setChecked(False)
@@ -935,7 +935,7 @@ class MasterMainWindow(QMainWindow):
                 self._demo_busy.discard(conn.computer.id)
 
     def _send_message_dialog(self) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         if not targets:
             QMessageBox.information(self, "Сообщение", "Нет подключённых компьютеров.")
             return
@@ -950,7 +950,7 @@ class MasterMainWindow(QMainWindow):
             self.status_lbl.setText(f"💬 Сообщение отправлено ({len(targets)} ПК)")
 
     def _run_program_dialog(self) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         if not targets:
             QMessageBox.information(self, "Запуск программы", "Нет подключённых компьютеров.")
             return
@@ -964,7 +964,7 @@ class MasterMainWindow(QMainWindow):
                 self.status_lbl.setText(f"🚀 Команда «{cmd}» отправлена ({len(targets)} ПК)")
 
     def _file_transfer_dialog(self) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         if not targets:
             QMessageBox.information(self, "Файлы", "Нет подключённых компьютеров.")
             return
@@ -972,7 +972,7 @@ class MasterMainWindow(QMainWindow):
         dlg.exec_()
 
     def _capture_screenshots(self) -> None:
-        targets = self._target_connections(fallback_all_online=True)
+        targets = self._target_connections(use_all_online_if_none=True)
         for c in targets:
             c.request_screenshot()
 
@@ -993,7 +993,7 @@ class MasterMainWindow(QMainWindow):
         )
 
     def _power_action(self, action: str) -> None:
-        targets = self._target_connections(fallback_all_online=False)
+        targets = self._target_connections(use_all_online_if_none=False)
         if not targets:
             QMessageBox.information(
                 self, "Питание", "Для команд питания выберите конкретные компьютеры вручную."

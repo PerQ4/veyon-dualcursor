@@ -22,7 +22,7 @@ app/core/native.py        # обязательный импорт нативно
 app/core/protocol.py      # публичный API, делегирует в Rust
 app/core/key_manager.py   # публичный API, делегирует в Rust
 app/core/discovery.py     # публичный API, делегирует в Rust
-app/core/transport.py     # фасад для будущего перехода сокетов
+app/core/transport.py     # обязательный нативный TCP-транспорт
 ```
 
 ## Что уже на Rust

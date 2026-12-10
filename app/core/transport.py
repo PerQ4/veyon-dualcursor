@@ -1,7 +1,7 @@
-"""Transport facade for the future Rust socket migration.
+"""Transport facade for the required native Rust sockets.
 
-Current PyQt code still uses Python `socket.socket`. New code and the eventual
-Rust agent can use these classes without changing the packet protocol.
+The PyQt application uses these classes through `core.net`; the transport is
+required and has no Python socket fallback.
 """
 
 from core import native
