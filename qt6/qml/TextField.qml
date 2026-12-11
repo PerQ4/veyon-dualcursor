@@ -27,7 +27,7 @@ T.TextField {
     font.pixelSize: Theme.fontSize
     selectionColor: control.palette.highlight
     selectedTextColor: control.palette.highlightedText
-    placeholderTextColor: Theme.shadow
+    placeholderTextColor: Theme.muted
     verticalAlignment: TextInput.AlignVCenter
 
     ContextMenu.menu: TextEditingContextMenu {

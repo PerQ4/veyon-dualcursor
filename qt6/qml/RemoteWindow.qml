@@ -13,7 +13,7 @@ ApplicationWindow {
     minimumHeight: 600
     visible: backend.remoteActive
     title: backend.remoteName + (backend.remoteViewOnly ? " — просмотр" : " — управление")
-    color: Theme.window
+    color: Theme.background
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
 

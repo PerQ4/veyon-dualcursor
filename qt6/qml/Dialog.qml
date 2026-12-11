@@ -22,24 +22,27 @@ T.Dialog {
     font.pixelSize: Theme.fontSize
 
     background: Rectangle {
-        color: Theme.face
+        color: Theme.surface
         border.width: 1
-        border.color: Theme.dark
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#FFFFFF" }
-            GradientStop { position: 0.35; color: Theme.face }
-            GradientStop { position: 1.0; color: "#D6D2C2" }
-        }
+        border.color: "#7A96B5"
+        radius: 3
     }
 
     header: Rectangle {
         visible: control.title !== ""
-        height: visible ? 28 : 0
+        height: visible ? 30 : 0
         color: Theme.title
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#0058EE" }
             GradientStop { position: 0.55; color: "#2E6BC4" }
             GradientStop { position: 1.0; color: "#3A6EA5" }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 1
+            color: "#8FB8F0"
         }
         Label {
             anchors.fill: parent

@@ -8,7 +8,7 @@ import "."
 Dialog {
     id: keyDialog
     title: "Единый ключ подключения"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
+    background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 720

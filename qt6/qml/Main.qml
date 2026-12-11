@@ -9,11 +9,11 @@ ApplicationWindow {
     id: window
     width: 1400
     height: 880
-    minimumWidth: 1360
+    minimumWidth: 1400
     minimumHeight: 720
     visible: true
     title: "Veyon DualCursor 3.0 — Qt 6/QML"
-    color: Theme.window
+    color: Theme.desktop
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
 
@@ -116,7 +116,7 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            color: Theme.window
+            color: Theme.background
 
             ScrollView {
                 id: gridScroll
@@ -142,11 +142,13 @@ ApplicationWindow {
 
     footer: Rectangle {
         height: 38
-        color: Theme.face
-        border.color: Theme.title
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#FFFFFF" }
-            GradientStop { position: 1.0; color: "#D6E4F7" }
+        color: Theme.surface
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 1
+            color: Theme.border
         }
 
         RowLayout {
@@ -167,7 +169,7 @@ ApplicationWindow {
     Dialog {
         id: messageDialog
         title: "Сообщение ученикам"
-        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
+        background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 520
@@ -193,7 +195,7 @@ ApplicationWindow {
     Dialog {
         id: errorDialog
         title: "Ошибка"
-        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
+        background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 480

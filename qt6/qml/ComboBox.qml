@@ -45,11 +45,7 @@ T.ComboBox {
         radius: 2
         color: Theme.face
         border.width: 1
-        border.color: "#7A96B5"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#FFFFFF" }
-            GradientStop { position: 1.0; color: "#C9DDF5" }
-        }
+        border.color: Theme.border
         Text {
             anchors.centerIn: parent
             text: "▼"
@@ -102,11 +98,7 @@ T.ComboBox {
         radius: 2
         color: Theme.face
         border.width: 1
-        border.color: control.visualFocus ? Theme.title : "#7A96B5"
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#FFFFFF" }
-            GradientStop { position: 1.0; color: "#D6E4F7" }
-        }
+        border.color: control.visualFocus ? Theme.title : Theme.border
     }
 
     popup: T.Popup {

@@ -7,12 +7,32 @@ import "."
 Dialog {
     id: configDialog
     title: "Конфигуратор — Qt 6/QML"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
+    background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 760
     height: 680
     property var draft: ({})
+
+    header: Rectangle {
+        height: 30
+        color: Theme.title
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#0058EE" }
+            GradientStop { position: 0.55; color: "#2E6BC4" }
+            GradientStop { position: 1.0; color: "#3A6EA5" }
+        }
+        Label {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            text: configDialog.title
+            color: Theme.titleText
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSize
+            font.bold: true
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
 
     onOpened: draft = backend.configMap
 

@@ -26,7 +26,7 @@ T.TextArea {
     color: control.enabled ? Theme.text : Theme.disabled
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
-    placeholderTextColor: Theme.shadow
+    placeholderTextColor: Theme.muted
     selectionColor: control.palette.highlight
     selectedTextColor: control.palette.highlightedText
 

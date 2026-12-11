@@ -6,12 +6,20 @@ import "."
 
 Rectangle {
     id: sidebar
-    color: Theme.window
+    color: Theme.surface
     signal addComputerRequested()
     signal editComputerRequested()
     signal deleteComputerRequested()
     signal discoveryRequested()
     signal addRoomRequested()
+
+    Rectangle {
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: 1
+        color: Theme.border
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -60,12 +68,21 @@ Rectangle {
             delegate: Rectangle {
                 width: computerList.width
                 height: 40
-                radius: 3
-                color: modelData.selected ? Theme.highlight : "transparent"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: modelData.selected ? "#6FA8F5" : "#00000000" }
-                    GradientStop { position: 0.5; color: modelData.selected ? "#316AC5" : "#00000000" }
-                    GradientStop { position: 1.0; color: modelData.selected ? "#1B4F9C" : "#00000000" }
+                radius: 4
+                color: modelData.selected ? Theme.accentSoft : "transparent"
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: modelData.selected ? 3 : 0
+                    color: Theme.accent
+                }
+                Rectangle {
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 1
+                    color: "#EEF2F8"
                 }
 
                 RowLayout {
@@ -83,13 +100,13 @@ Rectangle {
                     Label {
                         Layout.fillWidth: true
                         text: modelData.name
-                        color: modelData.selected ? Theme.highlightText : Theme.text
+                        color: modelData.selected ? Theme.accent : Theme.text
                         elide: Text.ElideRight
                         font.pixelSize: 13
                     }
                     Label {
                         text: modelData.online ? "online" : "offline"
-                        color: modelData.selected ? Theme.highlightText : (modelData.online ? Theme.green : Theme.disabled)
+                        color: modelData.online ? Theme.green : Theme.disabled
                         font.pixelSize: 10
                     }
                 }

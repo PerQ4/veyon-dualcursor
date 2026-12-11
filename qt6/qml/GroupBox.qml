@@ -41,7 +41,7 @@ T.GroupBox {
         height: parent.height - control.topPadding + control.bottomPadding
         color: "transparent"
         border.width: 1
-        border.color: "#7A96B5"
+        border.color: Theme.border
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1

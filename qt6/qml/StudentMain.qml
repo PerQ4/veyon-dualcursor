@@ -9,12 +9,12 @@ import "."
 ApplicationWindow {
     id: window
     width: 680
-    height: 760
+    height: 640
     minimumWidth: 600
-    minimumHeight: 600
+    minimumHeight: 520
     visible: true
     title: "Veyon DualCursor 3.0 — Ученик (Qt 6/QML)"
-    color: Theme.window
+    color: Theme.background
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
 
