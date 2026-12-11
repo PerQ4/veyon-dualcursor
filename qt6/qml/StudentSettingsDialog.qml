@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -13,6 +14,7 @@ Dialog {
     height: 600
     background: Rectangle { color: Theme.face; border.color: Theme.dark; border.width: 1 }
     property var draft: ({})
+    property var folderTarget: null
 
     onOpened: draft = backend.configMap
 
@@ -94,10 +96,29 @@ Dialog {
             Rectangle { Layout.fillWidth: true; height: 1; color: Theme.muted }
 
             Label {
-                text: "Папка файлов:"
+                text: "Папка для файлов:"
                 color: Theme.text
             }
-            TextField { id: filesDir; text: settingsDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+            RowLayout {
+                Layout.fillWidth: true
+                TextField { id: filesDir; text: settingsDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+                Button {
+                    text: "Обзор..."
+                    onClicked: {
+                        settingsDialog.folderTarget = filesDir
+                        folderDialog.open()
+                    }
+                }
+            }
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: "Выберите папку"
+        onAccepted: {
+            if (settingsDialog.folderTarget)
+                settingsDialog.folderTarget.text = backend.localPath(selectedFolder)
         }
     }
 

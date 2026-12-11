@@ -1001,6 +1001,10 @@ class Backend(QObject):
     def setStatus(self, text: str) -> None:  # noqa: N802
         self._set_status(text)
 
+    @Slot(str, result=str)
+    def localPath(self, path: str) -> str:  # noqa: N802
+        return QUrl(path).toLocalFile() if path.startswith("file:") else path
+
     @Slot(str)
     def copyText(self, text: str) -> None:  # noqa: N802
         from PySide6.QtGui import QGuiApplication

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -13,6 +14,7 @@ Dialog {
     width: 760
     height: 680
     property var draft: ({})
+    property var folderTarget: null
 
     header: Rectangle {
         height: 30
@@ -91,10 +93,30 @@ Dialog {
                     TextField { id: authKey; text: configDialog.draft.auth_key || ""; Layout.fillWidth: true }
 
                     Label { text: "Папка скриншотов:"; color: Theme.muted }
-                    TextField { id: shotsDir; text: configDialog.draft.screenshots_dir || ""; Layout.fillWidth: true }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        TextField { id: shotsDir; text: configDialog.draft.screenshots_dir || ""; Layout.fillWidth: true }
+                        Button {
+                            text: "Обзор..."
+                            onClicked: {
+                                configDialog.folderTarget = shotsDir
+                                folderDialog.open()
+                            }
+                        }
+                    }
 
-                    Label { text: "Папка файлов ученика:"; color: Theme.muted }
-                    TextField { id: filesDir; text: configDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+                    Label { text: "Папка для принятых файлов:"; color: Theme.muted }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        TextField { id: filesDir; text: configDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+                        Button {
+                            text: "Обзор..."
+                            onClicked: {
+                                configDialog.folderTarget = filesDir
+                                folderDialog.open()
+                            }
+                        }
+                    }
                 }
             }
 
@@ -140,6 +162,15 @@ Dialog {
                     TextField { id: pin; text: configDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
                 }
             }
+        }
+    }
+
+    FolderDialog {
+        id: folderDialog
+        title: "Выберите папку"
+        onAccepted: {
+            if (configDialog.folderTarget)
+                configDialog.folderTarget.text = backend.localPath(selectedFolder)
         }
     }
 

@@ -156,6 +156,10 @@ class StudentBackend(QObject):
             self.error.emit(str(exc))
             return False
 
+    @Slot(str, result=str)
+    def localPath(self, path: str) -> str:  # noqa: N802
+        return QUrl(path).toLocalFile() if path.startswith("file:") else path
+
     @Slot(str)
     def applyKey(self, text: str) -> None:  # noqa: N802
         try:
