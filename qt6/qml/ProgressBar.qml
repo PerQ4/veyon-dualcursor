@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Templates as T
 import QtQuick.Controls.Basic.impl
 import "."
+import "Theme.js" as Theme
 
 T.ProgressBar {
     id: control
@@ -22,7 +23,7 @@ T.ProgressBar {
         scale: control.mirrored ? -1 : 1
         progress: control.position
         indeterminate: control.visible && control.indeterminate
-        color: control.palette.dark
+        color: Theme.accent
     }
 
     background: Rectangle {
@@ -31,6 +32,8 @@ T.ProgressBar {
         y: (control.height - height) / 2
         height: 6
 
-        color: control.palette.midlight
+        color: Theme.surfaceAlt
+        border.width: 1
+        border.color: Theme.border
     }
 }

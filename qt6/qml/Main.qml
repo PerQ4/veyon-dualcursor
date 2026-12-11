@@ -27,6 +27,7 @@ ApplicationWindow {
         else if (requestedDialog === "files") fileDialog.open()
         else if (requestedDialog === "run") runDialog.open()
         else if (requestedDialog === "room") roomDialog.open()
+        else if (requestedDialog === "power") powerMenu.open()
         else if (requestedDialog === "error") {
             errorDialog.text = "Тестовая ошибка: не удалось подключиться к ученику."
             errorDialog.open()
@@ -223,7 +224,9 @@ ApplicationWindow {
 
     Menu {
         id: powerMenu
-        y: powerButton.height
+        parent: powerButton
+        x: powerButton.width - width
+        y: powerButton.height + 2
         MenuItem { text: "Заблокировать Windows"; onTriggered: backend.powerAction("lock_session") }
         MenuItem { text: "Выход из сеанса"; onTriggered: backend.powerAction("logout") }
         MenuItem { text: "Перезагрузить"; onTriggered: backend.powerAction("reboot") }

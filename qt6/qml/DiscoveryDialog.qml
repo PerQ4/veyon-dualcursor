@@ -66,6 +66,15 @@ Dialog {
             }
         }
 
+        Label {
+            Layout.fillWidth: true
+            visible: backend.discoveryResults.length === 0 && !backend.discoveryRunning
+            text: "Пока никого не нашли. Нажмите «Сканировать» или проверьте брандмауэр."
+            color: Theme.muted
+            wrapMode: Text.WordWrap
+            font.pixelSize: 12
+        }
+
         ListView {
             Layout.fillWidth: true
             Layout.fillHeight: true

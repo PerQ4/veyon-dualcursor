@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Templates as T
 import "."
+import "Theme.js" as Theme
 
 T.ScrollBar {
     id: control
@@ -21,37 +22,20 @@ T.ScrollBar {
     minimumSize: orientation === Qt.Horizontal ? height / width : width / height
 
     contentItem: Rectangle {
-        implicitWidth: control.interactive ? 6 : 2
-        implicitHeight: control.interactive ? 6 : 2
-
-        radius: width / 2
-        color: {
-            if (Qt.styleHints.accessibility.contrastPreference !== Qt.HighContrast)
-                return pressed ? control.palette.dark : control.palette.mid
-            else
-                return Color.blend(control.palette.text, control.palette.mid, pressed ? 0.0 : 0.3)
-        }
-
-        opacity: 0.0
-
-        states: State {
-            name: "active"
-            when: control.policy === T.ScrollBar.AlwaysOn || (control.active && control.size < 1.0)
-            PropertyChanges { control.contentItem.opacity: 0.75 }
-        }
-
-        transitions: Transition {
-            from: "active"
-            SequentialAnimation {
-                PauseAnimation { duration: 450 }
-                NumberAnimation { target: control.contentItem; duration: 200; property: "opacity"; to: 0.0 }
-            }
-        }
+        implicitWidth: 10
+        implicitHeight: 10
+        radius: 3
+        color: pressed ? Theme.accent : "#A8C4E8"
+        border.width: 1
+        border.color: pressed ? "#1E4F9C" : "#7A96B5"
+        opacity: 1.0
     }
 
     background: Rectangle {
-        visible: Qt.styleHints.accessibility.contrastPreference === Qt.HighContrast
-        opacity: control.contentItem.opacity
-        color: control.palette.mid
+        implicitWidth: 12
+        implicitHeight: 12
+        color: Theme.surfaceAlt
+        border.width: 1
+        border.color: Theme.border
     }
 }

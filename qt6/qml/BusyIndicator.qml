@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Controls.Basic.impl
 import QtQuick.Templates as T
 import "."
+import "Theme.js" as Theme
 
 T.BusyIndicator {
     id: control
@@ -22,8 +23,8 @@ T.BusyIndicator {
         implicitWidth: 48
         implicitHeight: 48
 
-        pen: control.palette.dark
-        fill: control.palette.dark
+        pen: Theme.accent
+        fill: Theme.accent
 
         running: control.running
         opacity: control.running ? 1 : 0

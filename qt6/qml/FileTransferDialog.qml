@@ -65,6 +65,22 @@ Dialog {
                     text: "Файл будет отправлен выбранным или всем онлайн-ПК."
                     color: Theme.muted
                 }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 96
+                    color: Theme.surfaceAlt
+                    radius: 4
+                    border.width: 1
+                    border.color: Theme.border
+                    Label {
+                        anchors.centerIn: parent
+                        text: "Выберите файл для отправки\nили укажите путь вручную"
+                        color: Theme.muted
+                        horizontalAlignment: Text.AlignHCenter
+                        font.pixelSize: 12
+                    }
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
                     TextField {
@@ -123,6 +139,14 @@ Dialog {
                     placeholderText: "Путь на ПК ученика"
                     onAccepted: backend.requestFileList(fileDialog.targetId, text)
                 }
+                Label {
+                    Layout.fillWidth: true
+                    visible: backend.fileEntries.length === 0
+                    text: "Список пуст. Выберите компьютер и нажмите «Обновить»."
+                    color: Theme.muted
+                    font.pixelSize: 12
+                }
+
                 ListView {
                     Layout.fillWidth: true
                     Layout.fillHeight: true

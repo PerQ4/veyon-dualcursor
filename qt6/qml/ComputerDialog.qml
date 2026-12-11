@@ -11,7 +11,7 @@ Dialog {
     modal: true
     anchors.centerIn: parent
     width: 520
-    height: 430
+    height: 330
 
     property bool editing: false
     property var computer: ({})

@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Templates as T
 import "."
+import "Theme.js" as Theme
 
 T.Menu {
     id: control
@@ -34,10 +35,12 @@ T.Menu {
     }
 
     background: Rectangle {
-        implicitWidth: 200
+        implicitWidth: 220
         implicitHeight: 40
-        color: control.palette.window
-        border.color: control.palette.dark
+        color: Theme.surface
+        border.color: Theme.border
+        border.width: 1
+        radius: 3
     }
 
     T.Overlay.modal: Rectangle {

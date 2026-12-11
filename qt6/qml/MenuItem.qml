@@ -7,6 +7,7 @@ import QtQuick.Controls
 import QtQuick.Controls.impl
 import QtQuick.Templates as T
 import "."
+import "Theme.js" as Theme
 
 T.MenuItem {
     id: control
@@ -17,8 +18,10 @@ T.MenuItem {
                              implicitContentHeight + topPadding + bottomPadding,
                              implicitIndicatorHeight + topPadding + bottomPadding)
 
-    padding: 6
+    padding: 8
     spacing: 6
+    font.family: Theme.font
+    font.pixelSize: Theme.fontSize
 
     icon.width: 24
     icon.height: 24
@@ -35,7 +38,7 @@ T.MenuItem {
         alignment: Qt.AlignLeft
 
         icon: control.icon
-        defaultIconColor: control.palette.windowText
+        defaultIconColor: control.highlighted ? Theme.highlightText : Theme.text
         text: control.text
         font: control.font
         color: defaultIconColor
@@ -64,14 +67,15 @@ T.MenuItem {
     }
 
     background: Rectangle {
-        implicitWidth: 200
-        implicitHeight: 40
+        implicitWidth: 210
+        implicitHeight: 32
         x: 1
         y: 1
         width: control.width - 2
         height: control.height - 2
-        color: control.down ? control.palette.midlight : control.highlighted ? control.palette.light : "transparent"
-        border.color: control.palette.dark
-        border.width: Qt.styleHints.accessibility.contrastPreference === Qt.HighContrast && control.highlighted ? 1 : 0
+        radius: 2
+        color: control.down ? Theme.accentSoft : control.highlighted ? Theme.highlight : "transparent"
+        border.color: control.highlighted ? Theme.highlight : "transparent"
+        border.width: 0
     }
 }

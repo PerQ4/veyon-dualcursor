@@ -29,6 +29,20 @@ ApplicationWindow {
         requestedDialog = ""
     }
 
+    footer: Rectangle {
+        height: 26
+        color: Theme.surface
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: Theme.border }
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            Label { text: "Veyon Student 3.0"; color: Theme.muted; font.pixelSize: 10 }
+            Item { Layout.fillWidth: true }
+            Label { text: "Qt 6 / QML"; color: Theme.title; font.pixelSize: 10; font.bold: true }
+        }
+    }
+
     onClosing: function(close) {
         if (backend.trayAvailable) {
             close.accepted = false
