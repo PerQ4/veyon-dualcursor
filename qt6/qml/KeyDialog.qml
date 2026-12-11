@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: keyDialog
     title: "Единый ключ подключения"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 720
@@ -25,7 +26,7 @@ Dialog {
             Layout.fillWidth: true
             text: "Передайте ключ или файл .vkey ученикам. Ключ содержит пароль, IP учителя и порты."
             wrapMode: Text.WordWrap
-            color: "#CBD5E1"
+            color: Theme.text
         }
 
         TextArea {
@@ -36,7 +37,7 @@ Dialog {
             text: keyDialog.token
             wrapMode: TextArea.Wrap
             font.family: "Consolas"
-            color: "#4ADE80"
+            color: Theme.green
         }
 
         RowLayout {
@@ -64,7 +65,7 @@ Dialog {
         Label {
             Layout.fillWidth: true
             text: "Секретный идентификатор: " + backend.configMap.auth_key
-            color: "#94A3B8"
+            color: Theme.shadow
             font.pixelSize: 11
             elide: Text.ElideRight
         }

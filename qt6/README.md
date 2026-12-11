@@ -68,6 +68,19 @@ qt6/
 - QML-ученик: ключ, IP, ручное подключение, настройки, трей.
 - Скриншоты: `artifacts/qt6/teacher.png`, `artifacts/qt6/student.png`.
 
+## Тема
+
+По умолчанию используется отдельная **Windows 98 / pixel** тема:
+
+- `Theme.js` — палитра и шрифт;
+- локальные `Button.qml`, `TextField.qml`, `CheckBox.qml`, `Dialog.qml`,
+  `ComboBox.qml`, `ToolBar.qml`, `TabButton.qml` и др. — пиксельные контролы
+  с 3D-рамками;
+- `QPalette` в `qt6/theme.py` задаёт Win98-цвета для остальных Qt Controls.
+
+Тёмная Material-тема больше не является темой по умолчанию: Win98 вынесен
+в отдельный слой, который можно заменить/переопределить.
+
 ## Что дальше
 
 - Сравнение метрик PyQt 2.1 и Qt6 3.0.

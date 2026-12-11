@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: fileDialog
     title: "Передача файлов"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 760
@@ -62,7 +63,7 @@ Dialog {
                 spacing: 10
                 Label {
                     text: "Файл будет отправлен выбранным или всем онлайн-ПК."
-                    color: "#94A3B8"
+                    color: Theme.shadow
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -78,7 +79,6 @@ Dialog {
                 }
                 Button {
                     text: "Отправить"
-                    highlighted: true
                     onClicked: backend.pushFile(sendPath.text)
                 }
                 ProgressBar {
@@ -93,7 +93,7 @@ Dialog {
                     text: (progressDirection === "push" ? "Отправка: " : "Загрузка: ")
                           + Math.round(progressDone / 1024) + " / "
                           + Math.round(progressTotal / 1024) + " KiB"
-                    color: "#60A5FA"
+                    color: Theme.title
                 }
             }
 
@@ -131,19 +131,19 @@ Dialog {
                     delegate: Rectangle {
                         width: ListView.view.width
                         height: 34
-                        color: index % 2 ? "#0F172A" : "#11192B"
+                        color: index % 2 ? Theme.window : Theme.face
                         RowLayout {
                             anchors.fill: parent
                             anchors.margins: 6
                             Label {
                                 Layout.fillWidth: true
                                 text: modelData.name
-                                color: "#E2E8F0"
+                                color: Theme.text
                                 elide: Text.ElideRight
                             }
                             Label {
                                 text: modelData.is_dir ? "папка" : Math.round(modelData.size / 1024) + " KiB"
-                                color: "#94A3B8"
+                                color: Theme.shadow
                                 font.pixelSize: 11
                             }
                         }

@@ -19,15 +19,18 @@ from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon  # noqa: E402
 
 from qt6.student_backend import StudentBackend  # noqa: E402
+from qt6.theme import win98_palette  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshot", help="Save the student window to PNG and exit")
+    parser.add_argument("--dialog", choices=["settings"])
     args = parser.parse_args()
 
-    QQuickStyle.setStyle("Material")
+    QQuickStyle.setStyle("Basic")
     app = QApplication(sys.argv)
+    app.setPalette(win98_palette())
     app.setApplicationName("Veyon DualCursor 3.0 — Ученик (Qt 6/QML)")
     app.setOrganizationName("Veyon DualCursor")
 
@@ -45,6 +48,8 @@ def main() -> int:
 
     window = roots[0]
     window.show()
+    if args.dialog:
+        QTimer.singleShot(300, lambda: window.setProperty("requestedDialog", args.dialog))
 
     tray_available = QSystemTrayIcon.isSystemTrayAvailable()
     backend.trayAvailable = tray_available

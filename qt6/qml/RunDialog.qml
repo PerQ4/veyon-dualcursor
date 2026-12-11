@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: runDialog
     title: "Запуск программы / URL"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 560
@@ -18,7 +19,7 @@ Dialog {
 
         Label {
             text: "Команда выполнится на выбранных/всех онлайн-ПК."
-            color: "#94A3B8"
+            color: Theme.shadow
         }
         TextField {
             id: commandField

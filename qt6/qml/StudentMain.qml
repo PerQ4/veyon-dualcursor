@@ -1,25 +1,29 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
 import QtQuick.Window
 import QtQuick.Dialogs
+import "Theme.js" as Theme
+import "."
 
 ApplicationWindow {
     id: window
     width: 680
-    height: 820
+    height: 760
     minimumWidth: 600
-    minimumHeight: 700
+    minimumHeight: 600
     visible: true
     title: "Veyon DualCursor 3.0 — Ученик (Qt 6/QML)"
-    color: "#0B1120"
+    color: Theme.window
+    font.family: Theme.font
+    font.pixelSize: Theme.fontSize
 
-    Material.theme: Material.Dark
-    Material.accent: "#14B8A6"
-    Material.primary: "#0F766E"
-    Material.background: "#0B1120"
-    Material.foreground: "#F8FAFC"
+    property string requestedDialog: ""
+    onRequestedDialogChanged: {
+        if (requestedDialog === "settings")
+            settingsDialog.open()
+        requestedDialog = ""
+    }
 
     onClosing: function(close) {
         if (backend.trayAvailable) {
@@ -28,10 +32,15 @@ ApplicationWindow {
         }
     }
 
-    ColumnLayout {
+    ScrollView {
         anchors.fill: parent
         anchors.margins: 18
-        spacing: 12
+        clip: true
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+
+        ColumnLayout {
+            width: window.width - 36
+            spacing: 12
 
         RowLayout {
             Layout.fillWidth: true
@@ -39,7 +48,7 @@ ApplicationWindow {
                 width: 12
                 height: 12
                 radius: 6
-                color: backend.sessionCount > 0 ? "#22C55E" : "#F59E0B"
+                color: backend.sessionCount > 0 ? Theme.green : "#F59E0B"
             }
             Label {
                 Layout.fillWidth: true
@@ -48,7 +57,7 @@ ApplicationWindow {
                       : "Агент ученика активен (порт " + backend.configMap.listen_port + ")"
                 font.pixelSize: 15
                 font.bold: true
-                color: "#4ADE80"
+                color: Theme.green
             }
         }
 
@@ -60,7 +69,7 @@ ApplicationWindow {
                 spacing: 8
                 Label {
                     text: "Вставьте ключ от учителя (VYN2...) или загрузите .vkey"
-                    color: "#CBD5E1"
+                    color: Theme.text
                     wrapMode: Text.WordWrap
                 }
                 RowLayout {
@@ -79,7 +88,6 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Button {
                         text: "Подключиться по ключу"
-                        highlighted: true
                         onClicked: backend.applyKey(keyField.text)
                     }
                     Item { Layout.fillWidth: true }
@@ -87,7 +95,7 @@ ApplicationWindow {
                 Label {
                     Layout.fillWidth: true
                     text: "Активный ключ: " + backend.currentKey
-                    color: "#64748B"
+                    color: Theme.disabled
                     font.pixelSize: 10
                     elide: Text.ElideRight
                 }
@@ -104,7 +112,7 @@ ApplicationWindow {
                     model: backend.ips
                     delegate: Label {
                         text: (modelData.virtual ? "• [вирт.] " : "• ") + modelData.ip + "  " + modelData.description
-                        color: "#E2E8F0"
+                        color: Theme.text
                         font.pixelSize: 12
                     }
                 }
@@ -153,7 +161,6 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Button {
                         text: "Подключиться"
-                        highlighted: true
                         onClicked: backend.connectManual(hostField.text, teacherPort.value, autoConnect.checked)
                     }
                     Button {
@@ -164,7 +171,7 @@ ApplicationWindow {
                 Label {
                     Layout.fillWidth: true
                     text: "Статус: " + backend.reverseStatus
-                    color: "#FBBF24"
+                    color: Theme.olive
                     wrapMode: Text.WordWrap
                     font.pixelSize: 12
                 }
@@ -186,9 +193,10 @@ ApplicationWindow {
         Label {
             Layout.fillWidth: true
             text: backend.statusText
-            color: "#94A3B8"
+            color: Theme.shadow
             font.pixelSize: 11
             elide: Text.ElideRight
+        }
         }
     }
 

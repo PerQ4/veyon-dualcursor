@@ -1,11 +1,12 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Rectangle {
     id: sidebar
-    color: "#0F172A"
+    color: Theme.window
     signal addComputerRequested()
     signal editComputerRequested()
     signal deleteComputerRequested()
@@ -19,7 +20,7 @@ Rectangle {
 
         Label {
             text: "Классы и компьютеры"
-            color: "#F8FAFC"
+            color: Theme.text
             font.pixelSize: 16
             font.bold: true
         }
@@ -59,8 +60,8 @@ Rectangle {
             delegate: Rectangle {
                 width: computerList.width
                 height: 40
-                radius: 6
-                color: modelData.selected ? "#1E3A8A" : "transparent"
+                radius: 0
+                color: modelData.selected ? Theme.highlight : Theme.window
 
                 RowLayout {
                     anchors.fill: parent
@@ -72,18 +73,18 @@ Rectangle {
                         width: 8
                         height: 8
                         radius: 4
-                        color: modelData.online ? "#22C55E" : "#EF4444"
+                        color: modelData.online ? Theme.green : Theme.red
                     }
                     Label {
                         Layout.fillWidth: true
                         text: modelData.name
-                        color: "#E2E8F0"
+                        color: modelData.selected ? Theme.highlightText : Theme.text
                         elide: Text.ElideRight
                         font.pixelSize: 13
                     }
                     Label {
                         text: modelData.online ? "online" : "offline"
-                        color: modelData.online ? "#4ADE80" : "#64748B"
+                        color: modelData.selected ? Theme.highlightText : (modelData.online ? Theme.green : Theme.disabled)
                         font.pixelSize: 10
                     }
                 }

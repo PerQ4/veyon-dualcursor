@@ -19,6 +19,7 @@ from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 from PySide6.QtQuick import QQuickWindow  # noqa: E402
 
 from qt6.backend import Backend  # noqa: E402
+from qt6.theme import win98_palette  # noqa: E402
 
 
 def main() -> int:
@@ -29,8 +30,9 @@ def main() -> int:
     parser.add_argument("--dialog", choices=["config", "key", "discovery", "computer", "files", "run", "room"])
     args = parser.parse_args()
 
-    QQuickStyle.setStyle("Material")
+    QQuickStyle.setStyle("Basic")
     app = QGuiApplication(sys.argv)
+    app.setPalette(win98_palette())
     app.setApplicationName("Veyon DualCursor 3.0 — Qt 6/QML")
     app.setOrganizationName("Veyon DualCursor")
 

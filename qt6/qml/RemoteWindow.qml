@@ -1,21 +1,21 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 ApplicationWindow {
     id: remote
     objectName: "remoteWindow"
     width: 1120
     height: 720
+    minimumWidth: 900
+    minimumHeight: 600
     visible: backend.remoteActive
     title: backend.remoteName + (backend.remoteViewOnly ? " — просмотр" : " — управление")
-    color: "#0B0F19"
-
-    Material.theme: Material.Dark
-    Material.accent: "#3B82F6"
-    Material.background: "#0B0F19"
-    Material.foreground: "#F8FAFC"
+    color: Theme.window
+    font.family: Theme.font
+    font.pixelSize: Theme.fontSize
 
     onClosing: backend.closeRemote()
     onVisibleChanged: {
@@ -39,7 +39,6 @@ ApplicationWindow {
     }
 
     header: ToolBar {
-        Material.background: "#111827"
 
         RowLayout {
             anchors.fill: parent
@@ -47,19 +46,19 @@ ApplicationWindow {
 
             Label {
                 text: backend.remoteName
-                color: "#F8FAFC"
+                color: Theme.text
                 font.bold: true
                 font.pixelSize: 14
             }
             Label {
                 text: backend.remoteWidth + "×" + backend.remoteHeight
-                color: "#94A3B8"
+                color: Theme.shadow
                 font.pixelSize: 12
             }
             Item { Layout.fillWidth: true }
             Label {
                 text: backend.remoteViewOnly ? "Только просмотр" : "Управление"
-                color: backend.remoteViewOnly ? "#FBBF24" : "#4ADE80"
+                color: backend.remoteViewOnly ? Theme.olive : Theme.green
                 font.pixelSize: 12
                 font.bold: true
             }
@@ -136,7 +135,7 @@ ApplicationWindow {
             anchors.centerIn: parent
             visible: backend.remoteRevision < 1
             text: "Ожидание видеопотока..."
-            color: "#94A3B8"
+            color: Theme.shadow
             font.pixelSize: 15
         }
     }

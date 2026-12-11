@@ -1,75 +1,104 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: settingsDialog
     title: "Настройки ученика"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 620
-    height: 620
+    width: 640
+    height: 680
+    background: Rectangle { color: Theme.face; border.color: Theme.dark; border.width: 1 }
     property var draft: ({})
 
     onOpened: draft = backend.configMap
 
-    ColumnLayout {
+    ScrollView {
         anchors.fill: parent
-        spacing: 10
+        clip: true
+        ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
-        GridLayout {
-            columns: 2
-            columnSpacing: 10
-            rowSpacing: 8
-            Layout.fillWidth: true
+        ColumnLayout {
+            width: settingsDialog.width - 34
+            spacing: 8
 
-            Label { text: "TCP порт агента:" }
-            SpinBox { id: listenPort; from: 1024; to: 65535; value: Number(settingsDialog.draft.listen_port || 11100); Layout.fillWidth: true }
+            Label {
+                text: "Сеть"
+                color: Theme.title
+                font.bold: true
+            }
 
-            Label { text: "UDP порт поиска:" }
-            SpinBox { id: discoveryPort; from: 1024; to: 65535; value: Number(settingsDialog.draft.discovery_port || 11101); Layout.fillWidth: true }
-
-            Label { text: "Общий ключ:" }
-            TextField { id: authKey; text: settingsDialog.draft.auth_key || ""; Layout.fillWidth: true }
-        }
-
-        GroupBox {
-            title: "Курсор учителя"
-            Layout.fillWidth: true
             GridLayout {
                 columns: 2
-                anchors.fill: parent
+                Layout.fillWidth: true
                 columnSpacing: 10
-                rowSpacing: 6
+                rowSpacing: 8
+
+                Label { text: "TCP порт агента:" }
+                SpinBox { id: listenPort; from: 1024; to: 65535; value: Number(settingsDialog.draft.listen_port || 11100); Layout.fillWidth: true }
+
+                Label { text: "UDP порт поиска:" }
+                SpinBox { id: discoveryPort; from: 1024; to: 65535; value: Number(settingsDialog.draft.discovery_port || 11101); Layout.fillWidth: true }
+
+                Label { text: "Общий ключ:" }
+                TextField { id: authKey; text: settingsDialog.draft.auth_key || ""; Layout.fillWidth: true }
+            }
+
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+
+            Label {
+                text: "Курсор учителя"
+                color: Theme.title
+                font.bold: true
+            }
+
+            GridLayout {
+                columns: 2
+                Layout.fillWidth: true
+                columnSpacing: 10
+                rowSpacing: 8
+
                 Label { text: "Цвет:" }
                 TextField { id: colorField; text: settingsDialog.draft.cursor_color || "#FF4D2D"; Layout.fillWidth: true }
+
                 Label { text: "Подпись:" }
                 TextField { id: labelField; text: settingsDialog.draft.cursor_label || "Учитель"; Layout.fillWidth: true }
+
                 Label { text: "Масштаб:" }
                 SpinBox { id: sizeField; from: 70; to: 250; value: Math.round(Number(settingsDialog.draft.cursor_size || 1.25) * 100); Layout.fillWidth: true }
             }
+
             CheckBox { id: autoShow; checked: !!settingsDialog.draft.auto_show_cursor_on_connect; text: "Показывать при подключении" }
             CheckBox { id: ripple; checked: !!settingsDialog.draft.show_click_ripple; text: "Анимация клика" }
-        }
 
-        GroupBox {
-            title: "Безопасность"
-            Layout.fillWidth: true
-            ColumnLayout {
-                anchors.fill: parent
-                CheckBox { id: emergency; checked: !!settingsDialog.draft.allow_emergency_unlock; text: "Аварийная разблокировка по PIN" }
-                CheckBox { id: unlockOnDisconnect; checked: !!settingsDialog.draft.unlock_on_disconnect; text: "Снимать блокировку при потере связи" }
-                RowLayout {
-                    Label { text: "PIN:" }
-                    TextField { id: pinField; text: settingsDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
-                }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+
+            Label {
+                text: "Безопасность"
+                color: Theme.title
+                font.bold: true
             }
-        }
 
-        Label { text: "Папка файлов:"; color: "#94A3B8" }
-        TextField { id: filesDir; text: settingsDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+            CheckBox { id: emergency; checked: !!settingsDialog.draft.allow_emergency_unlock; text: "Аварийная разблокировка по PIN" }
+            CheckBox { id: unlockOnDisconnect; checked: !!settingsDialog.draft.unlock_on_disconnect; text: "Снимать блокировку при потере связи" }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: "PIN:" }
+                TextField { id: pinField; text: settingsDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
+            }
+
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+
+            Label {
+                text: "Папка файлов:"
+                color: Theme.text
+            }
+            TextField { id: filesDir; text: settingsDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
+        }
     }
 
     standardButtons: Dialog.Ok | Dialog.Cancel

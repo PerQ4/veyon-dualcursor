@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: computerDialog
     title: editing ? "Редактировать компьютер" : "Добавить компьютер"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 520

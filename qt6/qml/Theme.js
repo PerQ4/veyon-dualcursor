@@ -1,0 +1,21 @@
+.pragma library
+
+var window = "#c0c0c0"
+var face = "#c0c0c0"
+var light = "#ffffff"
+var highlightLight = "#ffffff"
+var shadow = "#808080"
+var dark = "#000000"
+var text = "#000000"
+var disabled = "#808080"
+var title = "#000080"
+var titleText = "#ffffff"
+var highlight = "#000080"
+var highlightText = "#ffffff"
+var field = "#ffffff"
+var teal = "#008080"
+var green = "#008000"
+var red = "#800000"
+var olive = "#808000"
+var font = Qt.platform.os === "windows" ? "MS Sans Serif" : "DejaVu Sans Mono"
+var fontSize = 12

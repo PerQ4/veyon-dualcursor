@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Rectangle {
     id: card
@@ -10,10 +11,10 @@ Rectangle {
 
     width: 300
     height: 224
-    radius: 10
-    color: computer.selected ? "#172540" : "#11192B"
-    border.width: 2
-    border.color: computer.selected ? "#3B82F6" : "#263248"
+    radius: 0
+    color: computer.selected ? Theme.highlight : Theme.face
+    border.width: 1
+    border.color: Theme.dark
 
     ColumnLayout {
         anchors.fill: parent
@@ -28,12 +29,12 @@ Rectangle {
                 width: 9
                 height: 9
                 radius: 5
-                color: computer.online ? "#22C55E" : "#EF4444"
+                color: computer.online ? Theme.green : Theme.red
             }
             Label {
                 Layout.fillWidth: true
                 text: computer.name
-                color: "#F8FAFC"
+                color: computer.selected ? Theme.highlightText : Theme.text
                 font.pixelSize: 13
                 font.bold: true
                 elide: Text.ElideRight
@@ -59,7 +60,7 @@ Rectangle {
         Label {
             Layout.fillWidth: true
             text: computer.meta
-            color: "#94A3B8"
+            color: computer.selected ? Theme.highlightText : Theme.shadow
             font.pixelSize: 11
             elide: Text.ElideRight
         }
@@ -67,7 +68,7 @@ Rectangle {
         Label {
             Layout.fillWidth: true
             text: computer.badges
-            color: "#60A5FA"
+            color: computer.selected ? Theme.highlightText : Theme.title
             font.pixelSize: 11
             font.bold: true
             elide: Text.ElideRight

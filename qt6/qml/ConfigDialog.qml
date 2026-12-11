@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: configDialog
     title: "Конфигуратор — Qt 6/QML"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 760
@@ -66,13 +67,13 @@ Dialog {
                         SpinBox { id: demoFps; from: 2; to: 30; value: Number(configDialog.draft.demo_fps || 15); Layout.fillWidth: true }
                     }
 
-                    Label { text: "Общий ключ доступа:"; color: "#94A3B8" }
+                    Label { text: "Общий ключ доступа:"; color: Theme.shadow }
                     TextField { id: authKey; text: configDialog.draft.auth_key || ""; Layout.fillWidth: true }
 
-                    Label { text: "Папка скриншотов:"; color: "#94A3B8" }
+                    Label { text: "Папка скриншотов:"; color: Theme.shadow }
                     TextField { id: shotsDir; text: configDialog.draft.screenshots_dir || ""; Layout.fillWidth: true }
 
-                    Label { text: "Папка файлов ученика:"; color: "#94A3B8" }
+                    Label { text: "Папка файлов ученика:"; color: Theme.shadow }
                     TextField { id: filesDir; text: configDialog.draft.student_files_dir || ""; Layout.fillWidth: true }
                 }
             }
@@ -115,7 +116,7 @@ Dialog {
                     CheckBox { id: emergency; checked: !!configDialog.draft.allow_emergency_unlock; text: "Разрешить аварийную разблокировку" }
                     CheckBox { id: unlockOnDisconnect; checked: !!configDialog.draft.unlock_on_disconnect; text: "Снимать блокировку при потере связи" }
 
-                    Label { text: "PIN разблокировки:"; color: "#94A3B8" }
+                    Label { text: "PIN разблокировки:"; color: Theme.shadow }
                     TextField { id: pin; text: configDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
                 }
             }

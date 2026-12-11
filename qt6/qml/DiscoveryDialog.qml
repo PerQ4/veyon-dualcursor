@@ -1,12 +1,13 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.Material
 import QtQuick.Layouts
+import "Theme.js" as Theme
+import "."
 
 Dialog {
     id: discoveryDialog
     title: "Поиск компьютеров в LAN"
-    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 680
@@ -50,7 +51,7 @@ Dialog {
                 text: backend.discoveryRunning
                       ? "Сканирование сети..."
                       : "Найдено: " + backend.discoveryResults.length
-                color: "#94A3B8"
+                color: Theme.shadow
             }
             BusyIndicator {
                 running: backend.discoveryRunning
@@ -77,7 +78,7 @@ Dialog {
                 height: 54
                 radius: 7
                 color: discoveryDialog.checkedHosts.indexOf(modelData.host) >= 0
-                       ? "#1E3A8A" : "#11192B"
+                       ? "#1E3A8A" : Theme.face
 
                 RowLayout {
                     anchors.fill: parent
@@ -93,12 +94,12 @@ Dialog {
                         spacing: 1
                         Label {
                             text: modelData.hostname + " — " + modelData.host + ":" + modelData.port
-                            color: "#F8FAFC"
+                            color: Theme.text
                             font.pixelSize: 13
                         }
                         Label {
                             text: modelData.username + "  " + modelData.os + "  [" + modelData.via + "]"
-                            color: "#94A3B8"
+                            color: Theme.shadow
                             font.pixelSize: 11
                         }
                     }
