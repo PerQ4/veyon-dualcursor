@@ -22,6 +22,10 @@ ApplicationWindow {
     onRequestedDialogChanged: {
         if (requestedDialog === "settings")
             settingsDialog.open()
+        else if (requestedDialog === "error") {
+            errorDialog.text = "Тестовая ошибка: не удалось подключиться к учителю."
+            errorDialog.open()
+        }
         requestedDialog = ""
     }
 
@@ -209,12 +213,18 @@ ApplicationWindow {
         anchors.centerIn: parent
         width: 460
         property string text: ""
-        ColumnLayout {
-            anchors.fill: parent
+        contentWidth: 420
+        contentHeight: 84
+        contentItem: Item {
             Label {
+                anchors.fill: parent
+                anchors.margins: 10
                 text: errorDialog.text
                 wrapMode: Text.WordWrap
-                Layout.fillWidth: true
+                verticalAlignment: Text.AlignTop
+                color: Theme.text
+                font.family: Theme.font
+                font.pixelSize: Theme.fontSize
             }
         }
         standardButtons: Dialog.Ok
@@ -223,7 +233,7 @@ ApplicationWindow {
     Connections {
         target: backend
         function onError(message) {
-            errorDialog.text = message
+            errorDialog.text = message && message.length ? message : "Неизвестная ошибка"
             errorDialog.open()
         }
     }

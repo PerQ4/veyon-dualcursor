@@ -27,7 +27,7 @@ def main() -> int:
     parser.add_argument("--mock", action="store_true", help="Use sample data for UI work")
     parser.add_argument("--screenshot", help="Save the main window to PNG and exit")
     parser.add_argument("--remote", action="store_true", help="Open a mock remote stream")
-    parser.add_argument("--dialog", choices=["config", "key", "discovery", "computer", "files", "run", "room"])
+    parser.add_argument("--dialog", choices=["config", "key", "discovery", "computer", "files", "run", "room", "error"])
     args = parser.parse_args()
 
     QQuickStyle.setStyle("Basic")
