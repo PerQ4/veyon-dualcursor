@@ -18,6 +18,10 @@ ApplicationWindow {
     Material.foreground: "#F8FAFC"
 
     onClosing: backend.closeRemote()
+    onVisibleChanged: {
+        if (visible)
+            content.forceActiveFocus()
+    }
 
     property bool dragging: false
     property string dragButton: "left"
@@ -64,7 +68,12 @@ ApplicationWindow {
     }
 
     Item {
+        id: content
         anchors.fill: parent
+        focus: true
+
+        Component.onCompleted: forceActiveFocus()
+        Keys.onPressed: backend.remoteKey(event.key, event.text, event.modifiers)
 
         Image {
             id: streamImage

@@ -98,6 +98,7 @@ ApplicationWindow {
             onEditComputerRequested: window.openEditComputer()
             onDeleteComputerRequested: backend.removeComputer(backend.selectedId)
             onDiscoveryRequested: discoveryDialog.open()
+            onAddRoomRequested: roomDialog.open()
         }
 
         Rectangle {
@@ -213,6 +214,7 @@ ApplicationWindow {
     ConfigDialog { id: configDialog }
     KeyDialog { id: keyDialog }
     DiscoveryDialog { id: discoveryDialog }
+    RoomDialog { id: roomDialog }
     ComputerDialog { id: computerDialog }
     FileTransferDialog { id: fileDialog }
     RunDialog { id: runDialog }

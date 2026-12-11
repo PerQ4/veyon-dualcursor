@@ -10,6 +10,7 @@ Rectangle {
     signal editComputerRequested()
     signal deleteComputerRequested()
     signal discoveryRequested()
+    signal addRoomRequested()
 
     ColumnLayout {
         anchors.fill: parent
@@ -23,13 +24,22 @@ Rectangle {
             font.bold: true
         }
 
-        ComboBox {
-            id: roomCombo
+        RowLayout {
             Layout.fillWidth: true
-            model: backend.rooms
-            textRole: "name"
-            currentIndex: backend.currentRoomIndex
-            onActivated: backend.currentRoomIndex = index
+            spacing: 4
+            ComboBox {
+                id: roomCombo
+                Layout.fillWidth: true
+                model: backend.rooms
+                textRole: "name"
+                currentIndex: backend.currentRoomIndex
+                onActivated: backend.currentRoomIndex = index
+            }
+            Button {
+                text: "+"
+                Layout.preferredWidth: 40
+                onClicked: sidebar.addRoomRequested()
+            }
         }
 
         TextField {
