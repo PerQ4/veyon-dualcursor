@@ -10,8 +10,8 @@ Dialog {
     background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 520
-    height: 330
+    width: Math.min(520, Overlay.overlay ? Overlay.overlay.width - 32 : 520)
+    height: Math.min(340, Overlay.overlay ? Overlay.overlay.height - 32 : 340)
 
     property bool editing: false
     property var computer: ({})
@@ -26,6 +26,7 @@ Dialog {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.margins: 14
         spacing: 10
 
         GridLayout {

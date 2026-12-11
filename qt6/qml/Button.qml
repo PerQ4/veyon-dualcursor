@@ -34,28 +34,36 @@ T.Button {
         implicitHeight: 30
         radius: 4
         border.width: 1
-        border.color: control.highlighted
-                      ? "#174A94"
-                      : (control.down ? "#7A96B5" : (control.hovered ? "#6D9BD6" : "#9DB2CC"))
+        border.color: !control.enabled
+                      ? "#C7D2E0"
+                      : (control.highlighted
+                         ? "#174A94"
+                         : (control.down ? "#7A96B5" : (control.hovered ? "#6D9BD6" : "#9DB2CC")))
 
         gradient: Gradient {
             GradientStop {
                 position: 0.0
-                color: control.highlighted
-                       ? (control.down ? "#1B4F9C" : (control.hovered ? "#7DB3FA" : "#5A9BF5"))
-                       : (control.down ? "#DCE6F2" : (control.hovered ? "#FFFFFF" : "#FBFDFF"))
+                color: !control.enabled
+                       ? "#EEF2F8"
+                       : (control.highlighted
+                          ? (control.down ? "#1B4F9C" : (control.hovered ? "#7DB3FA" : "#5A9BF5"))
+                          : (control.down ? "#DCE6F2" : (control.hovered ? "#FFFFFF" : "#FBFDFF")))
             }
             GradientStop {
                 position: 0.48
-                color: control.highlighted
-                       ? (control.down ? "#2E6BC4" : "#3A7BDE")
-                       : (control.down ? "#CFDAE8" : "#F1F5FB")
+                color: !control.enabled
+                       ? "#E6ECF5"
+                       : (control.highlighted
+                          ? (control.down ? "#2E6BC4" : "#3A7BDE")
+                          : (control.down ? "#CFDAE8" : "#F1F5FB"))
             }
             GradientStop {
                 position: 1.0
-                color: control.highlighted
-                       ? (control.down ? "#3A7BDE" : "#1B4F9C")
-                       : (control.down ? "#C4D2E3" : "#DCE6F2")
+                color: !control.enabled
+                       ? "#DDE5F0"
+                       : (control.highlighted
+                          ? (control.down ? "#3A7BDE" : "#1B4F9C")
+                          : (control.down ? "#C4D2E3" : "#DCE6F2"))
             }
         }
 
@@ -67,7 +75,7 @@ T.Button {
             anchors.margins: 1
             height: 1
             radius: 3
-            color: control.highlighted ? "#A8CCFF" : "#FFFFFF"
+            color: !control.enabled ? "#F8FAFD" : (control.highlighted ? "#A8CCFF" : "#FFFFFF")
             opacity: control.down ? 0.25 : 0.95
         }
 
@@ -79,7 +87,7 @@ T.Button {
             anchors.margins: 1
             height: 1
             radius: 3
-            color: control.highlighted ? "#123A75" : "#B8C7DA"
+            color: !control.enabled ? "#CDD7E4" : (control.highlighted ? "#123A75" : "#B8C7DA")
             opacity: control.down ? 0.35 : 0.9
         }
     }

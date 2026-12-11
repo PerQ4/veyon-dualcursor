@@ -10,31 +10,34 @@ Dialog {
     background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 560
-    height: 300
+    width: Math.min(560, Overlay.overlay ? Overlay.overlay.width - 32 : 560)
+    height: Math.min(285, Overlay.overlay ? Overlay.overlay.height - 32 : 285)
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 10
+        anchors.margins: 14
+        spacing: 8
 
         Label {
+            Layout.fillWidth: true
             text: "Команда выполнится на выбранных/всех онлайн-ПК."
             color: Theme.muted
+            wrapMode: Text.WordWrap
         }
+
+        Label { text: "Команда:"; color: Theme.text }
         TextField {
             id: commandField
             Layout.fillWidth: true
             placeholderText: "notepad.exe или https://example.com"
         }
-        CheckBox {
-            id: urlCheck
-            text: "Открыть как веб-ссылку"
-        }
+
+        Label { text: "Быстрый шаблон:"; color: Theme.text }
         ComboBox {
             id: preset
             Layout.fillWidth: true
             model: [
-                "— шаблон —",
+                "— выберите шаблон —",
                 "notepad.exe",
                 "calc.exe",
                 "mspaint.exe",
@@ -49,6 +52,13 @@ Dialog {
                 }
             }
         }
+
+        CheckBox {
+            id: urlCheck
+            text: "Открыть как веб-ссылку"
+        }
+
+        Item { Layout.fillWidth: true; Layout.fillHeight: true }
     }
 
     standardButtons: Dialog.Ok | Dialog.Cancel

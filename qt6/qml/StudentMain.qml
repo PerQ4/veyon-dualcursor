@@ -21,6 +21,10 @@ ApplicationWindow {
     onRequestedDialogChanged: {
         if (requestedDialog === "settings")
             settingsDialog.open()
+        else if (requestedDialog === "filepicker") {
+            settingsDialog.open()
+            settingsDialog.openFolderPicker()
+        }
         else if (requestedDialog === "error") {
             errorDialog.text = "Тестовая ошибка: не удалось подключиться к учителю."
             errorDialog.open()

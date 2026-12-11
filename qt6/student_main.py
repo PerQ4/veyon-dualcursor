@@ -25,7 +25,7 @@ from qt6.theme import xp_palette  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshot", help="Save the student window to PNG and exit")
-    parser.add_argument("--dialog", choices=["settings", "error"])
+    parser.add_argument("--dialog", choices=["settings", "error", "filepicker"])
     args = parser.parse_args()
 
     QQuickStyle.setStyle("Basic")

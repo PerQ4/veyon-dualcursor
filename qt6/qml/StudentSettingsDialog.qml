@@ -9,21 +9,27 @@ Dialog {
     title: "Настройки ученика"
     modal: true
     anchors.centerIn: parent
-    width: 640
-    height: 600
+    width: Math.min(640, Overlay.overlay ? Overlay.overlay.width - 24 : 640)
+    height: Math.min(624, Overlay.overlay ? Overlay.overlay.height - 16 : 624)
     background: Rectangle { color: Theme.face; border.color: Theme.dark; border.width: 1 }
     property var draft: ({})
     property var folderTarget: null
 
     onOpened: draft = backend.configMap
 
+    function openFolderPicker() {
+        folderTarget = filesDir
+        folderPicker.openPicker(filesDir.text)
+    }
+
     ScrollView {
         anchors.fill: parent
+        anchors.margins: 14
         clip: true
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
         ColumnLayout {
-            width: settingsDialog.width - 34
+            width: settingsDialog.width - 64
             spacing: 8
 
             Label {
@@ -109,6 +115,8 @@ Dialog {
                     }
                 }
             }
+
+            Item { Layout.fillWidth: true; Layout.preferredHeight: 4 }
         }
     }
 

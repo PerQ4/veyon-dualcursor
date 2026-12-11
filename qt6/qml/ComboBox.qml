@@ -25,16 +25,36 @@ T.ComboBox {
     rightPadding: padding + (control.mirrored || !indicator || !indicator.visible ? 0 : indicator.width + spacing)
 
     delegate: ItemDelegate {
+        id: item
         required property var model
         required property int index
 
         width: ListView.view.width
+        height: 30
+        padding: 0
         text: model[control.textRole]
-        palette.text: control.palette.text
-        palette.highlightedText: control.palette.highlightedText
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
         font.weight: control.currentIndex === index ? Font.DemiBold : Font.Normal
         highlighted: control.highlightedIndex === index
-        hoverEnabled: control.hoverEnabled
+        hoverEnabled: true
+
+        contentItem: Text {
+            leftPadding: 10
+            rightPadding: 10
+            text: item.text
+            font: item.font
+            color: item.highlighted ? Theme.highlightText : Theme.text
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        background: Rectangle {
+            radius: 2
+            color: item.highlighted
+                   ? Theme.highlight
+                   : (item.hovered ? Theme.accentSoft : "transparent")
+        }
     }
 
     indicator: Rectangle {
@@ -102,11 +122,13 @@ T.ComboBox {
     }
 
     popup: T.Popup {
-        y: control.height
+        y: control.height + 2
         width: control.width
-        height: Math.min(contentItem.implicitHeight, control.Window.height - topMargin - bottomMargin)
+        height: Math.min(contentItem.implicitHeight + topPadding + bottomPadding,
+                         (control.Window ? control.Window.height : 600) - topMargin - bottomMargin)
         topMargin: 6
         bottomMargin: 6
+        padding: 4
         font: control.font
         palette: control.palette
 
@@ -117,34 +139,14 @@ T.ComboBox {
             currentIndex: control.highlightedIndex
             highlightMoveDuration: 0
 
-            Rectangle {
-                z: 10
-                width: parent.width
-                height: parent.height
-                color: "transparent"
-                border.color: control.palette.mid
-            }
-
-            // Show a contour around the highlighted item in high contrast mode
-            Rectangle {
-                property Item highlightedItem: parent ? parent.itemAtIndex(control.highlightedIndex) : null
-                visible: Qt.styleHints.accessibility.contrastPreference === Qt.HighContrast && highlightedItem
-                z: 11
-                x: highlightedItem ? highlightedItem.x : 0
-                y: highlightedItem ? highlightedItem.y : 0
-                width: highlightedItem ? highlightedItem.width : 0
-                height: highlightedItem ? highlightedItem.height : 0
-                color: "transparent"
-                border.color: control.palette.dark
-            }
-
             T.ScrollIndicator.vertical: ScrollIndicator { }
         }
 
         background: Rectangle {
-            color: Theme.face
+            color: Theme.surface
+            radius: 3
             border.width: 1
-            border.color: Theme.dark
+            border.color: Theme.border
         }
     }
 }

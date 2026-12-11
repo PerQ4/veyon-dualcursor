@@ -185,6 +185,7 @@ ApplicationWindow {
 
         ColumnLayout {
             anchors.fill: parent
+            anchors.margins: 12
             TextArea {
                 id: messageArea
                 Layout.fillWidth: true

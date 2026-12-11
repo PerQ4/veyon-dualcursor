@@ -10,8 +10,8 @@ Dialog {
     background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 760
-    height: 600
+    width: Math.min(760, Overlay.overlay ? Overlay.overlay.width - 32 : 760)
+    height: Math.min(600, Overlay.overlay ? Overlay.overlay.height - 32 : 600)
 
     property string targetId: ""
     property int progressDone: 0
@@ -44,6 +44,7 @@ Dialog {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.margins: 14
         spacing: 8
 
         TabBar {
@@ -61,22 +62,72 @@ Dialog {
             ColumnLayout {
                 spacing: 10
                 Label {
+                    Layout.fillWidth: true
                     text: "Файл будет отправлен выбранным или всем онлайн-ПК."
                     color: Theme.muted
+                    wrapMode: Text.WordWrap
                 }
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 96
+                    Layout.fillHeight: true
+                    Layout.minimumHeight: 120
                     color: Theme.surfaceAlt
                     radius: 4
                     border.width: 1
                     border.color: Theme.border
-                    Label {
+
+                    ColumnLayout {
                         anchors.centerIn: parent
-                        text: "Выберите файл для отправки\nили укажите путь вручную"
-                        color: Theme.muted
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: 12
+                        spacing: 8
+                        width: Math.min(parent.width - 40, 360)
+                        Rectangle {
+                            Layout.alignment: Qt.AlignHCenter
+                            width: 46
+                            height: 56
+                            radius: 4
+                            color: Theme.surface
+                            border.width: 1
+                            border.color: Theme.border
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                width: 13
+                                height: 13
+                                color: Theme.surfaceAlt
+                                border.width: 1
+                                border.color: Theme.border
+                            }
+                            Label {
+                                anchors.centerIn: parent
+                                text: "ФАЙЛ"
+                                color: Theme.muted
+                                font.pixelSize: 8
+                                font.bold: true
+                            }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: sendPath.text
+                                  ? String(sendPath.text).split("/").pop()
+                                  : "Файл не выбран"
+                            color: Theme.text
+                            font.pixelSize: 13
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            elide: Text.ElideMiddle
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: sendPath.text
+                                  ? sendPath.text
+                                  : "Нажмите «Выбрать...» или укажите путь вручную"
+                            color: Theme.muted
+                            font.pixelSize: 11
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.WrapAnywhere
+                            elide: Text.ElideRight
+                            maximumLineCount: 2
+                        }
                     }
                 }
 
@@ -92,10 +143,16 @@ Dialog {
                         onClicked: sendFileDialog.openPicker(backend.homePath())
                     }
                 }
-                Button {
-                    text: "Отправить"
-                    highlighted: true
-                    onClicked: backend.pushFile(sendPath.text)
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        text: "Отправить"
+                        Layout.preferredWidth: 120
+                        highlighted: true
+                        enabled: sendPath.text.length > 0
+                        onClicked: backend.pushFile(sendPath.text)
+                    }
+                    Item { Layout.fillWidth: true }
                 }
                 ProgressBar {
                     Layout.fillWidth: true
@@ -138,56 +195,87 @@ Dialog {
                     placeholderText: "Путь на ПК ученика"
                     onAccepted: backend.requestFileList(fileDialog.targetId, text)
                 }
-                Label {
-                    Layout.fillWidth: true
-                    visible: backend.fileEntries.length === 0
-                    text: "Список пуст. Выберите компьютер и нажмите «Обновить»."
-                    color: Theme.muted
-                    font.pixelSize: 12
-                }
 
-                ListView {
+                Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    clip: true
-                    model: backend.fileEntries
-                    spacing: 2
-                    delegate: Rectangle {
-                        width: ListView.view.width
-                        height: 34
-                        color: index % 2 ? Theme.window : Theme.face
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 6
-                            Label {
-                                Layout.fillWidth: true
-                                text: modelData.name
-                                color: Theme.text
-                                elide: Text.ElideRight
+                    color: Theme.surface
+                    border.width: 1
+                    border.color: Theme.border
+                    radius: 3
+
+                    ListView {
+                        id: remoteFileList
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        clip: true
+                        model: backend.fileEntries
+                        spacing: 1
+                        delegate: Rectangle {
+                            width: remoteFileList.width
+                            height: 34
+                            radius: 2
+                            color: index % 2 ? Theme.window : Theme.surface
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                spacing: 8
+                                Rectangle {
+                                    width: 16
+                                    height: 14
+                                    radius: 2
+                                    color: modelData.is_dir ? "#E8A200" : "#D6E4F7"
+                                    border.width: 1
+                                    border.color: modelData.is_dir ? "#A16207" : Theme.border
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.name
+                                    color: Theme.text
+                                    elide: Text.ElideRight
+                                }
+                                Label {
+                                    text: modelData.is_dir ? "папка" : Math.round(modelData.size / 1024) + " KiB"
+                                    color: Theme.muted
+                                    font.pixelSize: 11
+                                }
                             }
-                            Label {
-                                text: modelData.is_dir ? "папка" : Math.round(modelData.size / 1024) + " KiB"
-                                color: Theme.muted
-                                font.pixelSize: 11
+                            MouseArea {
+                                anchors.fill: parent
+                                onDoubleClicked: {
+                                    if (modelData.is_dir)
+                                        backend.requestFileList(fileDialog.targetId, modelData.path)
+                                    else
+                                        backend.pullFile(fileDialog.targetId, modelData.path)
+                                }
                             }
                         }
-                        MouseArea {
-                            anchors.fill: parent
-                            onDoubleClicked: {
-                                if (modelData.is_dir)
-                                    backend.requestFileList(fileDialog.targetId, modelData.path)
-                                else
-                                    backend.pullFile(fileDialog.targetId, modelData.path)
-                            }
-                        }
+                    }
+
+                    Label {
+                        anchors.centerIn: parent
+                        visible: backend.fileEntries.length === 0
+                        width: parent.width - 40
+                        text: "Список пуст.\nВыберите компьютер и нажмите «Обновить»."
+                        color: Theme.muted
+                        font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
                     }
                 }
-                Button {
-                    text: "Скачать выбранное"
-                    onClicked: {
-                        if (backend.fileEntries.length > 0)
-                            backend.pullFile(fileDialog.targetId, backend.fileEntries[0].path)
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        text: "Скачать выбранное"
+                        enabled: backend.fileEntries.length > 0
+                        onClicked: {
+                            if (backend.fileEntries.length > 0)
+                                backend.pullFile(fileDialog.targetId, backend.fileEntries[0].path)
+                        }
                     }
+                    Item { Layout.fillWidth: true }
                 }
             }
         }

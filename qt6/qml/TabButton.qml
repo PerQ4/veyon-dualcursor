@@ -15,8 +15,12 @@ T.TabButton {
 
     contentItem: Text {
         text: control.text
-        color: control.enabled ? Theme.text : Theme.disabled
-        font: control.font
+        color: !control.enabled
+               ? Theme.disabled
+               : (control.checked ? Theme.title : Theme.text)
+        font.family: control.font.family
+        font.pixelSize: control.font.pixelSize
+        font.bold: control.checked
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -27,9 +31,18 @@ T.TabButton {
         border.width: 1
         border.color: control.checked ? Theme.accent : Theme.border
         gradient: Gradient {
-            GradientStop { position: 0.0; color: control.checked ? "#FFFFFF" : "#F4F8FE" }
-            GradientStop { position: 0.55; color: control.checked ? Theme.surface : "#E4EDF9" }
-            GradientStop { position: 1.0; color: control.checked ? Theme.surfaceAlt : "#CFDDEF" }
+            GradientStop {
+                position: 0.0
+                color: control.checked ? "#FFFFFF" : (control.hovered ? "#FBFDFF" : "#F4F8FE")
+            }
+            GradientStop {
+                position: 0.55
+                color: control.checked ? Theme.surface : (control.hovered ? "#EDF4FD" : "#E4EDF9")
+            }
+            GradientStop {
+                position: 1.0
+                color: control.checked ? Theme.surfaceAlt : (control.hovered ? "#DCE8F7" : "#CFDDEF")
+            }
         }
         Rectangle {
             anchors.left: parent.left

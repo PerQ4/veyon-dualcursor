@@ -10,8 +10,8 @@ Dialog {
     background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 720
-    height: 480
+    width: Math.min(720, Overlay.overlay ? Overlay.overlay.width - 32 : 720)
+    height: Math.min(480, Overlay.overlay ? Overlay.overlay.height - 32 : 480)
 
     property string token: ""
 
@@ -19,6 +19,7 @@ Dialog {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.margins: 14
         spacing: 10
 
         Label {
@@ -31,7 +32,8 @@ Dialog {
         TextArea {
             id: tokenArea
             Layout.fillWidth: true
-            Layout.preferredHeight: 110
+            Layout.fillHeight: true
+            Layout.minimumHeight: 110
             readOnly: true
             text: keyDialog.token
             wrapMode: TextArea.Wrap
@@ -41,7 +43,7 @@ Dialog {
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
             Button {
                 text: "Копировать"
                 onClicked: backend.copyText(keyDialog.token)

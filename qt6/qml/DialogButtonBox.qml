@@ -13,7 +13,7 @@ T.DialogButtonBox {
     contentWidth: (contentItem as ListView)?.contentWidth
 
     spacing: 8
-    padding: 10
+    padding: 9
     alignment: Qt.AlignRight
 
     delegate: WinButton {

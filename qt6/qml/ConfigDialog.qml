@@ -10,8 +10,8 @@ Dialog {
     background: Rectangle { color: Theme.surface; radius: 6; border.color: Theme.border; border.width: 1 }
     modal: true
     anchors.centerIn: parent
-    width: 760
-    height: 680
+    width: Math.min(760, Overlay.overlay ? Overlay.overlay.width - 32 : 760)
+    height: Math.min(680, Overlay.overlay ? Overlay.overlay.height - 32 : 680)
     property var draft: ({})
     property var folderTarget: null
 
@@ -44,6 +44,7 @@ Dialog {
 
     ColumnLayout {
         anchors.fill: parent
+        anchors.margins: 14
         spacing: 8
 
         TabBar {
@@ -62,7 +63,7 @@ Dialog {
             ScrollView {
                 clip: true
                 ColumnLayout {
-                    width: configDialog.width - 60
+                    width: configDialog.width - 66
                     spacing: 10
 
                     GridLayout {
@@ -127,7 +128,7 @@ Dialog {
             ScrollView {
                 clip: true
                 ColumnLayout {
-                    width: configDialog.width - 60
+                    width: configDialog.width - 66
                     spacing: 10
 
                     GridLayout {
@@ -155,7 +156,7 @@ Dialog {
             ScrollView {
                 clip: true
                 ColumnLayout {
-                    width: configDialog.width - 60
+                    width: configDialog.width - 66
                     spacing: 10
 
                     CheckBox { id: safePower; checked: !!configDialog.draft.safe_power_localhost; text: "Защита питания localhost" }
@@ -166,6 +167,13 @@ Dialog {
                     TextField { id: pin; text: configDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
                 }
             }
+        }
+
+        Label {
+            Layout.fillWidth: true
+            text: "Изменения вступают в силу после нажатия «OK»."
+            color: Theme.muted
+            font.pixelSize: 11
         }
     }
 
