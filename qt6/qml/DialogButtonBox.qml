@@ -16,7 +16,7 @@ T.DialogButtonBox {
     padding: 10
     alignment: Qt.AlignRight
 
-    delegate: Button {
+    delegate: WinButton {
         width: 104
         height: 30
     }
