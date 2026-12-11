@@ -72,6 +72,27 @@ Rust-ядро обязательно: без `_veyon_core` приложение 
   Python `mss`/Pillow/`ctypes` больше не используются.
   См. `docs/RUST_CORE.md`.
 
+## Две UI-версии
+
+- `app/` — стабильная PyQt5-версия 2.1.0.
+- `qt6/` — новая Qt 6 + QML-оболочка (PySide6), которая использует то же
+  Rust-ядро и `qt6/client.py` как PySide6-порт мастер-клиента.
+
+Запуск Qt6:
+
+```powershell
+pip install -r requirements-qt6.txt
+python qt6\main.py
+```
+
+Демо без сети:
+
+```powershell
+python qt6\main.py --mock
+```
+
+Подробности: `qt6/README.md`.
+
 ## Тесты
 
 ```bash

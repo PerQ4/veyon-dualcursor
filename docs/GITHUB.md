@@ -28,7 +28,7 @@ gh auth status
 
 ```bash
 cd /home/diza/Проекты/veyoff
-./scripts/github_setup.sh veyon-dualcursor private
+./scripts/github_setup.sh veyon-dualcursor public
 ```
 
 Или вручную:
