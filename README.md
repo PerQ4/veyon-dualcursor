@@ -82,7 +82,8 @@ Rust-ядро обязательно: без `_veyon_core` приложение 
 
 ```powershell
 pip install -r requirements-qt6.txt
-python qt6\main.py
+python qt6\main.py          # учитель
+python qt6\student_main.py  # ученик
 ```
 
 Демо без сети:
@@ -91,7 +92,7 @@ python qt6\main.py
 python qt6\main.py --mock
 ```
 
-Подробности: `qt6/README.md`.
+Скриншоты: `artifacts/qt6/teacher.png`, `artifacts/qt6/student.png`. Сборка: `pyinstaller --noconfirm scripts/build_qt6_teacher.spec` и `scripts/build_qt6_student.spec`. Подробности: `qt6/README.md`.
 
 ## Тесты
 

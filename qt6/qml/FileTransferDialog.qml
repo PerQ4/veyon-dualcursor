@@ -1,0 +1,179 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+import QtQuick.Dialogs
+
+Dialog {
+    id: fileDialog
+    title: "Передача файлов"
+    modal: true
+    anchors.centerIn: parent
+    width: 760
+    height: 600
+
+    property string targetId: ""
+    property int progressDone: 0
+    property int progressTotal: 0
+    property string progressDirection: ""
+
+    Connections {
+        target: backend
+        function onFileProgress(cid, direction, done, total) {
+            fileDialog.progressDirection = direction
+            fileDialog.progressDone = done
+            fileDialog.progressTotal = total
+        }
+        function onFileListChanged() {
+            // fileEntries is bound directly
+        }
+        function onFileDone(cid, path, error) {
+            fileDialog.progressDone = 0
+            fileDialog.progressTotal = 0
+            fileDialog.progressDirection = ""
+        }
+    }
+
+    onOpened: {
+        if (!targetId && backend.computers.length > 0)
+            targetId = backend.computers[0].id
+        if (targetId)
+            backend.requestFileList(targetId, "")
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 8
+
+        TabBar {
+            id: tabs
+            Layout.fillWidth: true
+            TabButton { text: "Отправить ученикам" }
+            TabButton { text: "Забрать у ученика" }
+        }
+
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: tabs.currentIndex
+
+            ColumnLayout {
+                spacing: 10
+                Label {
+                    text: "Файл будет отправлен выбранным или всем онлайн-ПК."
+                    color: "#94A3B8"
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    TextField {
+                        id: sendPath
+                        Layout.fillWidth: true
+                        placeholderText: "Путь к файлу"
+                    }
+                    Button {
+                        text: "Выбрать..."
+                        onClicked: sendFileDialog.open()
+                    }
+                }
+                Button {
+                    text: "Отправить"
+                    highlighted: true
+                    onClicked: backend.pushFile(sendPath.text)
+                }
+                ProgressBar {
+                    Layout.fillWidth: true
+                    from: 0
+                    to: Math.max(1, progressTotal)
+                    value: progressDone
+                    visible: progressTotal > 0
+                }
+                Label {
+                    visible: progressTotal > 0
+                    text: (progressDirection === "push" ? "Отправка: " : "Загрузка: ")
+                          + Math.round(progressDone / 1024) + " / "
+                          + Math.round(progressTotal / 1024) + " KiB"
+                    color: "#60A5FA"
+                }
+            }
+
+            ColumnLayout {
+                spacing: 8
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox {
+                        id: targetCombo
+                        Layout.fillWidth: true
+                        model: backend.computers
+                        textRole: "name"
+                        onActivated: {
+                            fileDialog.targetId = model[index].id
+                            backend.requestFileList(fileDialog.targetId, "")
+                        }
+                    }
+                    Button {
+                        text: "Обновить"
+                        onClicked: backend.requestFileList(fileDialog.targetId, "")
+                    }
+                }
+                TextField {
+                    Layout.fillWidth: true
+                    text: backend.filePath
+                    placeholderText: "Путь на ПК ученика"
+                    onAccepted: backend.requestFileList(fileDialog.targetId, text)
+                }
+                ListView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: backend.fileEntries
+                    spacing: 2
+                    delegate: Rectangle {
+                        width: ListView.view.width
+                        height: 34
+                        color: index % 2 ? "#0F172A" : "#11192B"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 6
+                            Label {
+                                Layout.fillWidth: true
+                                text: modelData.name
+                                color: "#E2E8F0"
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                text: modelData.is_dir ? "папка" : Math.round(modelData.size / 1024) + " KiB"
+                                color: "#94A3B8"
+                                font.pixelSize: 11
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onDoubleClicked: {
+                                if (modelData.is_dir)
+                                    backend.requestFileList(fileDialog.targetId, modelData.path)
+                                else
+                                    backend.pullFile(fileDialog.targetId, modelData.path)
+                            }
+                        }
+                    }
+                }
+                Button {
+                    text: "Скачать выбранное"
+                    onClicked: {
+                        if (backend.fileEntries.length > 0)
+                            backend.pullFile(fileDialog.targetId, backend.fileEntries[0].path)
+                    }
+                }
+            }
+        }
+    }
+
+    standardButtons: Dialog.Close
+
+    FileDialog {
+        id: sendFileDialog
+        title: "Выбрать файл"
+        fileMode: FileDialog.OpenFile
+        onAccepted: sendPath.text = selectedFile
+    }
+}

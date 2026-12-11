@@ -1,11 +1,12 @@
 """Qt 6 / QML backend bridge for the teacher console."""
 
+import os
 import threading
 import time
 import uuid
 from typing import Dict, List, Optional
 
-from PySide6.QtCore import QObject, Property, Qt, QTimer, Signal, Slot
+from PySide6.QtCore import QObject, Property, Qt, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtQuick import QQuickImageProvider
 
@@ -17,9 +18,54 @@ if str(ROOT / "app") not in sys.path:
     sys.path.insert(0, str(ROOT / "app"))
 
 from core.config import ComputerEntry, ConfigManager, RoomEntry  # noqa: E402
+from core.discovery import discover_students  # noqa: E402
+from core.key_manager import (  # noqa: E402
+    ConnectionKeyData,
+    generate_unified_secret,
+    load_vkey_file,
+    save_vkey_file,
+)
+from core.network_utils import get_lan_interfaces  # noqa: E402
 from core.screen import ScreenCapturer  # noqa: E402
 from qt6.client import ReverseConnectionServer, StudentConnection  # noqa: E402
 
+
+KEY_TO_VK = {
+    Qt.Key_Backspace: 0x08,
+    Qt.Key_Tab: 0x09,
+    Qt.Key_Return: 0x0D,
+    Qt.Key_Enter: 0x0D,
+    Qt.Key_Shift: 0x10,
+    Qt.Key_Control: 0x11,
+    Qt.Key_Alt: 0x12,
+    Qt.Key_Pause: 0x13,
+    Qt.Key_CapsLock: 0x14,
+    Qt.Key_Escape: 0x1B,
+    Qt.Key_Space: 0x20,
+    Qt.Key_PageUp: 0x21,
+    Qt.Key_PageDown: 0x22,
+    Qt.Key_End: 0x23,
+    Qt.Key_Home: 0x24,
+    Qt.Key_Left: 0x25,
+    Qt.Key_Up: 0x26,
+    Qt.Key_Right: 0x27,
+    Qt.Key_Down: 0x28,
+    Qt.Key_Insert: 0x2D,
+    Qt.Key_Delete: 0x2E,
+    Qt.Key_Meta: 0x5B,
+    Qt.Key_F1: 0x70,
+    Qt.Key_F2: 0x71,
+    Qt.Key_F3: 0x72,
+    Qt.Key_F4: 0x73,
+    Qt.Key_F5: 0x74,
+    Qt.Key_F6: 0x75,
+    Qt.Key_F7: 0x76,
+    Qt.Key_F8: 0x77,
+    Qt.Key_F9: 0x78,
+    Qt.Key_F10: 0x79,
+    Qt.Key_F11: 0x7A,
+    Qt.Key_F12: 0x7B,
+}
 
 PLACEHOLDER_COLORS = [
     "#172554",
@@ -62,6 +108,11 @@ class Backend(QObject):
     remoteChanged = Signal()
     remoteFrameChanged = Signal()
     remoteCursorChanged = Signal()
+    configChanged = Signal()
+    discoveryChanged = Signal()
+    fileListChanged = Signal()
+    fileProgress = Signal(str, str, int, int)
+    fileDone = Signal(str, str, str)
     error = Signal(str)
 
     def __init__(self, mock: bool = False, parent=None):
@@ -88,6 +139,15 @@ class Backend(QObject):
         self._last_move_sent = 0.0
         self._capturer = ScreenCapturer()
         self._reverse: Optional[ReverseConnectionServer] = None
+        self.discovery_results: List[dict] = []
+        self.discovery_running = False
+        self.file_entries: List[dict] = []
+        self.file_path = ""
+        self.file_cid = ""
+        self.demo_active = False
+        self._demo_stop = threading.Event()
+        self._demo_thread: Optional[threading.Thread] = None
+        self._demo_targets: List[StudentConnection] = []
 
         self.images = ImageStore()
         self.streams = ImageStore()
@@ -158,6 +218,31 @@ class Backend(QObject):
     def statusText(self):  # noqa: N802
         return self.status_text
 
+    @Property(str, notify=computersChanged)
+    def selectedId(self):  # noqa: N802
+        for cid, state in self.state.items():
+            if state.get("selected"):
+                return cid
+        return ""
+
+    @Property("QVariantMap", notify=computersChanged)
+    def selectedComputer(self):  # noqa: N802
+        cid = self.selectedId
+        room = self._current_room()
+        if not cid or room is None:
+            return {}
+        computer = next((c for c in room.computers if c.id == cid), None)
+        if computer is None:
+            return {}
+        return {
+            "id": computer.id,
+            "name": computer.name,
+            "host": computer.host,
+            "port": computer.port,
+            "mac": computer.mac,
+            "notes": computer.notes,
+        }
+
     @Property(str, notify=currentRoomChanged)
     def roomName(self):  # noqa: N802
         room = self._current_room()
@@ -199,6 +284,59 @@ class Backend(QObject):
     def remoteCursorY(self):  # noqa: N802
         return self.remote_cursor_y
 
+    @Property("QVariantMap", notify=configChanged)
+    def configMap(self):  # noqa: N802
+        cfg = self.config
+        return {
+            "listen_port": cfg.listen_port,
+            "discovery_port": cfg.discovery_port,
+            "reverse_port": cfg.reverse_port,
+            "auth_key": cfg.auth_key,
+            "jpeg_quality": cfg.jpeg_quality,
+            "remote_fps": cfg.remote_fps,
+            "remote_max_width": cfg.remote_max_width,
+            "demo_fps": cfg.demo_fps,
+            "cursor_color": cfg.cursor_color,
+            "cursor_label": cfg.cursor_label,
+            "cursor_size": cfg.cursor_size,
+            "auto_show_cursor_on_connect": cfg.auto_show_cursor_on_connect,
+            "show_click_ripple": cfg.show_click_ripple,
+            "restore_student_focus": cfg.restore_student_focus,
+            "safe_power_localhost": cfg.safe_power_localhost,
+            "allow_emergency_unlock": cfg.allow_emergency_unlock,
+            "unlock_on_disconnect": cfg.unlock_on_disconnect,
+            "emergency_unlock_pin": cfg.emergency_unlock_pin,
+            "screenshots_dir": cfg.screenshots_dir,
+            "student_files_dir": cfg.student_files_dir,
+        }
+
+    @Property("QVariantList", notify=configChanged)
+    def networkInterfaces(self):  # noqa: N802
+        return [
+            {"ip": iface.ip, "description": iface.description, "virtual": iface.is_virtual}
+            for iface in get_lan_interfaces()
+        ]
+
+    @Property("QVariantList", notify=discoveryChanged)
+    def discoveryResults(self):  # noqa: N802
+        return self.discovery_results
+
+    @Property(bool, notify=discoveryChanged)
+    def discoveryRunning(self):  # noqa: N802
+        return self.discovery_running
+
+    @Property("QVariantList", notify=fileListChanged)
+    def fileEntries(self):  # noqa: N802
+        return self.file_entries
+
+    @Property(str, notify=fileListChanged)
+    def filePath(self):  # noqa: N802
+        return self.file_path
+
+    @Property(bool, notify=remoteChanged)
+    def demoActive(self):  # noqa: N802
+        return self.demo_active
+
     # --- room and selection ---
 
     def _current_room(self):
@@ -234,6 +372,9 @@ class Backend(QObject):
         conn.thumbnail_updated.connect(self._on_thumbnail)
         conn.stream_frame_updated.connect(self._on_stream)
         conn.file_pushed_ack.connect(self._on_file_ack)
+        conn.file_list_received.connect(self._on_file_list)
+        conn.file_transfer_progress.connect(self._on_file_progress)
+        conn.file_pull_completed.connect(self._on_file_pull_done)
         conn.screenshot_received.connect(self._on_screenshot)
         self.connections[computer.id] = conn
         self.state[computer.id] = {
@@ -338,9 +479,6 @@ class Backend(QObject):
 
     @Slot(str, bytes, dict)
     def _on_screenshot(self, cid: str, data: bytes, header: dict) -> None:
-        import os
-        import time
-
         directory = self.config.screenshots_dir
         os.makedirs(directory, exist_ok=True)
         hostname = header.get("hostname", cid)
@@ -350,6 +488,391 @@ class Backend(QObject):
         with open(path, "wb") as file_obj:
             file_obj.write(data)
         self._set_status(f"Снимок сохранён: {path}")
+
+    @Slot("QVariantMap")
+    def saveConfig(self, data: dict) -> None:  # noqa: N802
+        cfg = self.config
+        old_reverse = cfg.reverse_port
+        try:
+            cfg.listen_port = int(data.get("listen_port", cfg.listen_port))
+            cfg.discovery_port = int(data.get("discovery_port", cfg.discovery_port))
+            cfg.reverse_port = int(data.get("reverse_port", cfg.reverse_port))
+            cfg.jpeg_quality = int(data.get("jpeg_quality", cfg.jpeg_quality))
+            cfg.remote_fps = int(data.get("remote_fps", cfg.remote_fps))
+            cfg.remote_max_width = int(data.get("remote_max_width", cfg.remote_max_width))
+            cfg.demo_fps = int(data.get("demo_fps", cfg.demo_fps))
+            cfg.cursor_color = str(data.get("cursor_color", cfg.cursor_color))
+            cfg.cursor_label = str(data.get("cursor_label", cfg.cursor_label))
+            cfg.cursor_size = float(data.get("cursor_size", cfg.cursor_size))
+            cfg.auto_show_cursor_on_connect = bool(
+                data.get("auto_show_cursor_on_connect", cfg.auto_show_cursor_on_connect)
+            )
+            cfg.show_click_ripple = bool(data.get("show_click_ripple", cfg.show_click_ripple))
+            cfg.restore_student_focus = bool(
+                data.get("restore_student_focus", cfg.restore_student_focus)
+            )
+            cfg.safe_power_localhost = bool(
+                data.get("safe_power_localhost", cfg.safe_power_localhost)
+            )
+            cfg.allow_emergency_unlock = bool(
+                data.get("allow_emergency_unlock", cfg.allow_emergency_unlock)
+            )
+            cfg.unlock_on_disconnect = bool(
+                data.get("unlock_on_disconnect", cfg.unlock_on_disconnect)
+            )
+            cfg.emergency_unlock_pin = str(
+                data.get("emergency_unlock_pin", cfg.emergency_unlock_pin)
+            )
+            cfg.screenshots_dir = str(data.get("screenshots_dir", cfg.screenshots_dir))
+            cfg.student_files_dir = str(data.get("student_files_dir", cfg.student_files_dir))
+            if data.get("auth_key"):
+                cfg.auth_key = str(data["auth_key"]).strip()
+        except (TypeError, ValueError) as exc:
+            self.error.emit(f"Некорректные настройки: {exc}")
+            return
+        self.config_manager.save()
+        self.configChanged.emit()
+        if cfg.reverse_port != old_reverse and self._reverse is not None:
+            self._reverse.stop()
+            self._reverse.config = cfg
+            self._start_reverse()
+        self._set_status("Настройки сохранены")
+
+    @Slot(str)
+    def addRoom(self, name: str) -> None:  # noqa: N802
+        name = name.strip()
+        if not name:
+            return
+        self.config.rooms.append(RoomEntry(id=str(uuid.uuid4()), name=name, computers=[]))
+        self.config_manager.save()
+        self.roomsChanged.emit()
+        self._load_room(len(self.config.rooms) - 1)
+
+    @Slot(int, str)
+    def renameRoom(self, index: int, name: str) -> None:  # noqa: N802
+        if 0 <= index < len(self.config.rooms) and name.strip():
+            self.config.rooms[index].name = name.strip()
+            self.config_manager.save()
+            self.roomsChanged.emit()
+            self.currentRoomChanged.emit()
+
+    @Slot(int)
+    def removeRoom(self, index: int) -> None:  # noqa: N802
+        if len(self.config.rooms) <= 1 or not (0 <= index < len(self.config.rooms)):
+            return
+        del self.config.rooms[index]
+        self.config_manager.save()
+        self.roomsChanged.emit()
+        self._load_room(min(index, len(self.config.rooms) - 1))
+
+    @Slot("QVariantMap")
+    def addComputer(self, data: dict) -> None:  # noqa: N802
+        room = self._current_room()
+        if room is None:
+            return
+        host = str(data.get("host", "")).strip()
+        if not host:
+            return
+        room.computers.append(
+            ComputerEntry(
+                id=str(uuid.uuid4()),
+                name=str(data.get("name", host)).strip() or host,
+                host=host,
+                port=int(data.get("port", self.config.listen_port)),
+                mac=str(data.get("mac", "")).strip(),
+                notes=str(data.get("notes", "")).strip(),
+            )
+        )
+        self.config_manager.save()
+        self._load_room(self.room_index)
+        self._set_status(f"Добавлен компьютер {host}")
+
+    @Slot(str, "QVariantMap")
+    def updateComputer(self, cid: str, data: dict) -> None:  # noqa: N802
+        room = self._current_room()
+        if room is None:
+            return
+        computer = next((c for c in room.computers if c.id == cid), None)
+        if computer is None:
+            return
+        computer.name = str(data.get("name", computer.name)).strip() or computer.host
+        computer.host = str(data.get("host", computer.host)).strip() or computer.host
+        computer.port = int(data.get("port", computer.port))
+        computer.mac = str(data.get("mac", computer.mac)).strip()
+        computer.notes = str(data.get("notes", computer.notes)).strip()
+        self.config_manager.save()
+        self._load_room(self.room_index)
+        self._set_status("Компьютер сохранён")
+
+    @Slot(str)
+    def removeComputer(self, cid: str) -> None:  # noqa: N802
+        room = self._current_room()
+        if room is None:
+            return
+        room.computers = [c for c in room.computers if c.id != cid]
+        self.config_manager.save()
+        self._load_room(self.room_index)
+
+    @Slot()
+    def startDiscovery(self) -> None:  # noqa: N802
+        if self.discovery_running:
+            return
+        self.discovery_running = True
+        self.discovery_results = []
+        self.discoveryChanged.emit()
+        threading.Thread(target=self._discovery_worker, daemon=True).start()
+
+    def _discovery_worker(self) -> None:
+        try:
+            found = discover_students(
+                self.config.discovery_port,
+                tcp_port=self.config.listen_port,
+                timeout=1.2,
+            )
+            self.discovery_results = [
+                {
+                    "host": item.get("host", ""),
+                    "port": int(item.get("tcp_port", self.config.listen_port)),
+                    "hostname": item.get("hostname", item.get("host", "")),
+                    "username": item.get("username", ""),
+                    "mac": item.get("mac", ""),
+                    "os": item.get("os", ""),
+                    "via": item.get("via", "LAN"),
+                }
+                for item in found
+            ]
+        except Exception as exc:
+            self.error.emit(f"Ошибка поиска LAN: {exc}")
+            self.discovery_results = []
+        self.discovery_running = False
+        self.discoveryChanged.emit()
+
+    @Slot("QVariantList")
+    def addDiscovered(self, devices: list) -> None:  # noqa: N802
+        room = self._current_room()
+        if room is None:
+            return
+        existing = {(c.host, c.port) for c in room.computers}
+        added = 0
+        for item in devices:
+            host = str(item.get("host", "")).strip()
+            port = int(item.get("port", self.config.listen_port))
+            if not host or (host, port) in existing:
+                continue
+            room.computers.append(
+                ComputerEntry(
+                    id=str(uuid.uuid4()),
+                    name=str(item.get("hostname", host)),
+                    host=host,
+                    port=port,
+                    mac=str(item.get("mac", "")),
+                    notes=str(item.get("os", "")),
+                )
+            )
+            existing.add((host, port))
+            added += 1
+        if added:
+            self.config_manager.save()
+            self._load_room(self.room_index)
+            self.discovery_results = []
+            self.discoveryChanged.emit()
+            self._set_status(f"Добавлено компьютеров: {added}")
+
+    def _key_data(self) -> ConnectionKeyData:
+        ifaces = [i for i in get_lan_interfaces() if not i.is_virtual]
+        host = ifaces[0].ip if ifaces else "127.0.0.1"
+        return ConnectionKeyData(
+            secret=self.config.auth_key,
+            teacher_host=host,
+            reverse_port=self.config.reverse_port,
+            listen_port=self.config.listen_port,
+            discovery_port=self.config.discovery_port,
+        )
+
+    @Slot(result=str)
+    def currentKey(self) -> str:  # noqa: N802
+        from core.key_manager import encode_connection_key
+
+        return encode_connection_key(self._key_data())
+
+    @Slot(result=str)
+    def regenerateKey(self) -> str:  # noqa: N802
+        self.config.auth_key = generate_unified_secret()
+        self.config_manager.save()
+        self.configChanged.emit()
+        self._set_status("Создан новый ключ доступа")
+        return self.currentKey()
+
+    @staticmethod
+    def _local_path(path: str) -> str:
+        if path.startswith("file:"):
+            return QUrl(path).toLocalFile()
+        return path
+
+    @Slot(str, result=bool)
+    def saveKeyFile(self, path: str) -> bool:  # noqa: N802
+        path = self._local_path(path)
+        try:
+            save_vkey_file(path, self._key_data())
+            self._set_status(f"Ключ сохранён: {path}")
+            return True
+        except Exception as exc:
+            self.error.emit(str(exc))
+            return False
+
+    @Slot(str, result=bool)
+    def loadKeyFile(self, path: str) -> bool:  # noqa: N802
+        path = self._local_path(path)
+        try:
+            data = load_vkey_file(path)
+        except Exception as exc:
+            self.error.emit(str(exc))
+            return False
+        self.config.auth_key = data.secret
+        if data.teacher_host:
+            self.config.teacher_host = data.teacher_host
+        self.config.reverse_port = data.reverse_port
+        self.config.listen_port = data.listen_port
+        self.config.discovery_port = data.discovery_port
+        self.config_manager.save()
+        self.configChanged.emit()
+        self._load_room(self.room_index)
+        self._set_status("Ключ из файла применён")
+        return True
+
+    @Slot(str, bool)
+    def runCommand(self, command: str, is_url: bool = False) -> None:  # noqa: N802
+        targets = self._targets()
+        for conn in targets:
+            conn.run_command(command, is_url=is_url)
+        self._set_status(f"Команда отправлена ({len(targets)} ПК)")
+
+    @Slot(str)
+    def powerAction(self, action: str) -> None:  # noqa: N802
+        targets = self._targets(use_all_online_if_none=False)
+        for conn in targets:
+            conn.power_action(action)
+        self._set_status(f"Команда питания отправлена ({len(targets)} ПК)")
+
+    @Slot(bool)
+    def setTeacherCursor(self, active: bool) -> None:  # noqa: N802
+        targets = self._targets()
+        for conn in targets:
+            x = conn.screen_rect.get("x", 0) + conn.screen_rect.get("w", 1280) // 2
+            y = conn.screen_rect.get("y", 0) + conn.screen_rect.get("h", 720) // 2
+            conn.send_cursor_state(active=active, visible=active, x=x, y=y)
+        self._set_status(f"Курсор {'включён' if active else 'скрыт'} ({len(targets)} ПК)")
+
+    @Slot(bool)
+    def startDemo(self, fullscreen: bool = True) -> None:  # noqa: N802
+        if self.demo_active:
+            self.stopDemo()
+        targets = self._targets()
+        if not targets:
+            self.error.emit("Нет онлайн-компьютеров для демонстрации")
+            return
+        self._demo_targets = targets
+        for conn in targets:
+            conn.start_demo(fullscreen=fullscreen)
+        self.demo_active = True
+        self._demo_stop.clear()
+        self._demo_thread = threading.Thread(target=self._demo_loop, daemon=True)
+        self._demo_thread.start()
+        self.remoteChanged.emit()
+        self._set_status(f"Демонстрация запущена ({len(targets)} ПК)")
+
+    @Slot()
+    def stopDemo(self) -> None:  # noqa: N802
+        self._demo_stop.set()
+        for conn in self._demo_targets:
+            conn.stop_demo()
+        self._demo_targets = []
+        self.demo_active = False
+        self.remoteChanged.emit()
+        self._set_status("Демонстрация остановлена")
+
+    def _demo_loop(self) -> None:
+        fps = max(2, min(30, self.config.demo_fps))
+        while not self._demo_stop.is_set():
+            started = time.monotonic()
+            try:
+                jpeg, *_ = self._capturer.capture_jpeg(
+                    quality=self.config.jpeg_quality,
+                    max_width=1280,
+                )
+                for conn in list(self._demo_targets):
+                    if conn.online:
+                        conn.send_demo_frame(jpeg)
+            except Exception as exc:
+                self.error.emit(f"Демонстрация остановлена: {exc}")
+                break
+            elapsed = time.monotonic() - started
+            time.sleep(max(0.01, 1.0 / fps - elapsed))
+        self._demo_stop.set()
+
+    @Slot(str)
+    def pushFile(self, path: str) -> None:  # noqa: N802
+        path = self._local_path(path)
+        targets = self._targets()
+        if not targets:
+            self.error.emit("Нет онлайн-компьютеров")
+            return
+        for conn in targets:
+            conn.push_file(path)
+        self._set_status(f"Отправка файла запущена ({len(targets)} ПК)")
+
+    @Slot(str, str)
+    def requestFileList(self, cid: str, path: str = "") -> None:  # noqa: N802
+        conn = self.connections.get(cid)
+        if conn is not None:
+            self.file_cid = cid
+            conn.list_files(path)
+
+    @Slot(str, str)
+    def pullFile(self, cid: str, path: str) -> None:  # noqa: N802
+        conn = self.connections.get(cid)
+        if conn is not None:
+            self.file_cid = cid
+            conn.pull_file(path)
+
+    @Slot(str, str, list)
+    def _on_file_list(self, cid: str, path: str, entries: list) -> None:
+        self.file_cid = cid
+        self.file_path = path
+        self.file_entries = entries
+        self.fileListChanged.emit()
+
+    @Slot(str, str, int, int)
+    def _on_file_progress(self, cid: str, direction: str, done: int, total: int) -> None:
+        self.fileProgress.emit(cid, direction, done, total)
+
+    @Slot(str, str, str)
+    def _on_file_pull_done(self, cid: str, path: str, error: str) -> None:
+        self.fileDone.emit(cid, path, error)
+        self._set_status(("✔ Файл получен: " if not error else "✖ ") + (path or error))
+
+    @Slot(int, str, int)
+    def remoteKey(self, key: int, text: str, modifiers: int) -> None:  # noqa: N802
+        if self._remote_conn is None or self.remote_view_only:
+            return
+        vk = KEY_TO_VK.get(key, 0)
+        if vk and (key in KEY_TO_VK or modifiers):
+            mods = []
+            if modifiers & Qt.ControlModifier:
+                mods.append(0x11)
+            if modifiers & Qt.ShiftModifier:
+                mods.append(0x10)
+            if modifiers & Qt.AltModifier:
+                mods.append(0x12)
+            for mod in mods:
+                self._remote_conn.send_key_event(vk=mod, action="down")
+            self._remote_conn.send_key_event(vk=vk, action="press")
+            for mod in reversed(mods):
+                self._remote_conn.send_key_event(vk=mod, action="up")
+        elif text:
+            self._remote_conn.send_key_event(vk=0, action="text", text=text)
+        elif vk:
+            self._remote_conn.send_key_event(vk=vk, action="press")
 
     @Slot()
     def pollNow(self) -> None:  # noqa: N802
@@ -477,6 +1000,13 @@ class Backend(QObject):
     @Slot(str)
     def setStatus(self, text: str) -> None:  # noqa: N802
         self._set_status(text)
+
+    @Slot(str)
+    def copyText(self, text: str) -> None:  # noqa: N802
+        from PySide6.QtGui import QGuiApplication
+
+        QGuiApplication.clipboard().setText(text)
+        self._set_status("Скопировано в буфер обмена")
 
     def _set_status(self, text: str) -> None:
         self.status_text = text

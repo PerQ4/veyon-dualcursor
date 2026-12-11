@@ -8,8 +8,8 @@ ApplicationWindow {
     id: window
     width: 1400
     height: 880
-    minimumWidth: 1050
-    minimumHeight: 680
+    minimumWidth: 1100
+    minimumHeight: 700
     visible: true
     title: "Veyon DualCursor — Qt 6/QML"
     color: "#0B1120"
@@ -20,37 +20,62 @@ ApplicationWindow {
     Material.background: "#0B1120"
     Material.foreground: "#F8FAFC"
 
-    property string messageText: ""
+    function openAddComputer() {
+        computerDialog.editing = false
+        computerDialog.computer = ({})
+        computerDialog.open()
+    }
+
+    function openEditComputer() {
+        if (!backend.selectedId)
+            return
+        computerDialog.editing = true
+        computerDialog.computer = backend.selectedComputer
+        computerDialog.open()
+    }
 
     header: ToolBar {
         Material.background: "#111827"
         RowLayout {
             anchors.fill: parent
-            spacing: 6
+            spacing: 3
 
-            Button { text: "Мониторинг"; onClicked: backend.pollNow() }
-            Button { text: "Управление"; highlighted: true; onClicked: backend.openSelectedRemote(false) }
-            Button { text: "Просмотр"; onClicked: backend.openSelectedRemote(true) }
+            ToolbarButton { text: "Мониторинг"; onClicked: backend.pollNow() }
+            ToolbarButton { text: "Управление"; highlighted: true; onClicked: backend.openSelectedRemote(false) }
+            ToolbarButton { text: "Просмотр"; onClicked: backend.openSelectedRemote(true) }
 
-            Item { width: 8 }
+            ToolbarButton {
+                text: "2-й курсор"
+                checkable: true
+                onToggled: backend.setTeacherCursor(checked)
+            }
+            ToolbarButton {
+                id: demoButton
+                text: "Демо"
+                checkable: true
+                onToggled: checked ? backend.startDemo(true) : backend.stopDemo()
+            }
 
-            Button {
+            Item { width: 4 }
+
+            ToolbarButton {
+                id: lockButton
                 text: "Блокировка"
                 checkable: true
                 onToggled: backend.setLocked(checked)
             }
-            Button {
-                text: "Сообщение"
-                onClicked: messageDialog.open()
+            ToolbarButton { text: "Сообщение"; onClicked: messageDialog.open() }
+            ToolbarButton { text: "Запуск"; onClicked: runDialog.open() }
+            ToolbarButton { text: "Файлы"; onClicked: fileDialog.open() }
+            ToolbarButton { text: "Снимок"; onClicked: backend.takeScreenshot() }
+
+            ToolbarButton {
+                id: powerButton
+                text: "Питание"
+                onClicked: powerMenu.open()
             }
-            Button {
-                text: "Снимок"
-                onClicked: backend.takeScreenshot()
-            }
-            Button {
-                text: "Настройки"
-                onClicked: backend.setStatus("Конфигуратор Qt 6/QML — следующий этап")
-            }
+            ToolbarButton { text: "Ключ"; onClicked: keyDialog.open() }
+            ToolbarButton { text: "Настройки"; onClicked: configDialog.open() }
 
             Item { Layout.fillWidth: true }
             Label {
@@ -69,6 +94,10 @@ ApplicationWindow {
         Sidebar {
             Layout.fillHeight: true
             Layout.preferredWidth: 320
+            onAddComputerRequested: window.openAddComputer()
+            onEditComputerRequested: window.openEditComputer()
+            onDeleteComputerRequested: backend.removeComputer(backend.selectedId)
+            onDiscoveryRequested: discoveryDialog.open()
         }
 
         Rectangle {
@@ -109,34 +138,12 @@ ApplicationWindow {
             anchors.rightMargin: 12
             spacing: 18
 
-            Label {
-                text: "Компьютеров: " + backend.totalCount
-                color: "#94A3B8"
-                font.pixelSize: 12
-            }
-            Label {
-                text: "Онлайн: " + backend.onlineCount
-                color: "#4ADE80"
-                font.pixelSize: 12
-            }
-            Label {
-                text: "Выбрано: " + backend.selectedCount
-                color: "#93C5FD"
-                font.pixelSize: 12
-            }
+            Label { text: "Компьютеров: " + backend.totalCount; color: "#94A3B8"; font.pixelSize: 12 }
+            Label { text: "Онлайн: " + backend.onlineCount; color: "#4ADE80"; font.pixelSize: 12 }
+            Label { text: "Выбрано: " + backend.selectedCount; color: "#93C5FD"; font.pixelSize: 12 }
             Item { Layout.fillWidth: true }
-            Label {
-                text: backend.statusText
-                color: "#94A3B8"
-                font.pixelSize: 12
-                elide: Text.ElideRight
-            }
-            Label {
-                text: "Qt 6 / QML"
-                color: "#60A5FA"
-                font.pixelSize: 11
-                font.bold: true
-            }
+            Label { text: backend.statusText; color: "#94A3B8"; font.pixelSize: 12; elide: Text.ElideRight }
+            Label { text: "Qt 6 / QML"; color: "#60A5FA"; font.pixelSize: 11; font.bold: true }
         }
     }
 
@@ -165,7 +172,49 @@ ApplicationWindow {
         }
     }
 
-    RemoteWindow {
-        id: remoteWindow
+    Dialog {
+        id: errorDialog
+        title: "Ошибка"
+        modal: true
+        anchors.centerIn: parent
+        width: 480
+        property string text: ""
+        ColumnLayout {
+            anchors.fill: parent
+            Label {
+                text: errorDialog.text
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        standardButtons: Dialog.Ok
     }
+
+    Menu {
+        id: powerMenu
+        y: powerButton.height
+        MenuItem { text: "Заблокировать Windows"; onTriggered: backend.powerAction("lock_session") }
+        MenuItem { text: "Выход из сеанса"; onTriggered: backend.powerAction("logout") }
+        MenuItem { text: "Перезагрузить"; onTriggered: backend.powerAction("reboot") }
+        MenuItem { text: "Выключить"; onTriggered: backend.powerAction("shutdown") }
+    }
+
+    Connections {
+        target: backend
+        function onError(message) {
+            errorDialog.text = message
+            errorDialog.open()
+        }
+        function onRemoteChanged() {
+            demoButton.checked = backend.demoActive
+        }
+    }
+
+    ConfigDialog { id: configDialog }
+    KeyDialog { id: keyDialog }
+    DiscoveryDialog { id: discoveryDialog }
+    ComputerDialog { id: computerDialog }
+    FileTransferDialog { id: fileDialog }
+    RunDialog { id: runDialog }
+    RemoteWindow { id: remoteWindow }
 }

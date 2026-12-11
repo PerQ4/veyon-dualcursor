@@ -6,6 +6,10 @@ import QtQuick.Layouts
 Rectangle {
     id: sidebar
     color: "#0F172A"
+    signal addComputerRequested()
+    signal editComputerRequested()
+    signal deleteComputerRequested()
+    signal discoveryRequested()
 
     ColumnLayout {
         anchors.fill: parent
@@ -97,16 +101,23 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: 6
+            Button { text: "Изменить"; Layout.fillWidth: true; onClicked: sidebar.editComputerRequested() }
+            Button { text: "Удалить"; Layout.fillWidth: true; onClicked: sidebar.deleteComputerRequested() }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 6
 
             Button {
                 text: "Поиск LAN"
                 Layout.fillWidth: true
-                onClicked: backend.setStatus("Поиск LAN — следующий этап QML-версии")
+                onClicked: sidebar.discoveryRequested()
             }
             Button {
                 text: "+ ПК"
                 Layout.fillWidth: true
-                onClicked: backend.setStatus("Добавление ПК — следующий этап QML-версии")
+                onClicked: sidebar.addComputerRequested()
             }
         }
     }

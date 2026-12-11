@@ -1,0 +1,66 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+
+Dialog {
+    id: computerDialog
+    title: editing ? "Редактировать компьютер" : "Добавить компьютер"
+    modal: true
+    anchors.centerIn: parent
+    width: 520
+    height: 430
+
+    property bool editing: false
+    property var computer: ({})
+
+    onOpened: {
+        nameField.text = computer.name || ""
+        hostField.text = computer.host || ""
+        portField.value = Number(computer.port || 11100)
+        macField.text = computer.mac || ""
+        notesField.text = computer.notes || ""
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 10
+
+        GridLayout {
+            columns: 2
+            Layout.fillWidth: true
+            columnSpacing: 10
+            rowSpacing: 8
+
+            Label { text: "Имя:" }
+            TextField { id: nameField; Layout.fillWidth: true; placeholderText: "PC-01" }
+
+            Label { text: "IP / Hostname:" }
+            TextField { id: hostField; Layout.fillWidth: true; placeholderText: "192.168.1.20" }
+
+            Label { text: "Порт:" }
+            SpinBox { id: portField; from: 1024; to: 65535; Layout.fillWidth: true }
+
+            Label { text: "MAC:" }
+            TextField { id: macField; Layout.fillWidth: true; placeholderText: "AA:BB:CC:DD:EE:FF" }
+
+            Label { text: "Заметки:" }
+            TextField { id: notesField; Layout.fillWidth: true }
+        }
+    }
+
+    standardButtons: Dialog.Ok | Dialog.Cancel
+    onAccepted: {
+        var data = {
+            "name": nameField.text,
+            "host": hostField.text,
+            "port": portField.value,
+            "mac": macField.text,
+            "notes": notesField.text
+        }
+        if (editing)
+            backend.updateComputer(computer.id, data)
+        else
+            backend.addComputer(data)
+    }
+}
