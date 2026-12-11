@@ -7,6 +7,7 @@ import QtQuick.Dialogs
 Dialog {
     id: keyDialog
     title: "Единый ключ подключения"
+    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 720

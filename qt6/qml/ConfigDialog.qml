@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Dialog {
     id: configDialog
     title: "Конфигуратор — Qt 6/QML"
+    background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 760

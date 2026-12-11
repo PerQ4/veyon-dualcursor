@@ -20,6 +20,19 @@ ApplicationWindow {
     Material.background: "#0B1120"
     Material.foreground: "#F8FAFC"
 
+    property string requestedDialog: ""
+
+    onRequestedDialogChanged: {
+        if (requestedDialog === "config") configDialog.open()
+        else if (requestedDialog === "key") keyDialog.open()
+        else if (requestedDialog === "discovery") discoveryDialog.open()
+        else if (requestedDialog === "computer") openAddComputer()
+        else if (requestedDialog === "files") fileDialog.open()
+        else if (requestedDialog === "run") runDialog.open()
+        else if (requestedDialog === "room") roomDialog.open()
+        requestedDialog = ""
+    }
+
     function openAddComputer() {
         computerDialog.editing = false
         computerDialog.computer = ({})
@@ -151,6 +164,7 @@ ApplicationWindow {
     Dialog {
         id: messageDialog
         title: "Сообщение ученикам"
+        background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 520
@@ -176,6 +190,7 @@ ApplicationWindow {
     Dialog {
         id: errorDialog
         title: "Ошибка"
+        background: Rectangle { color: "#111827"; radius: 12; border.color: "#334155"; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 480

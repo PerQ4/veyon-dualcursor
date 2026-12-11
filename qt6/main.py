@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--mock", action="store_true", help="Use sample data for UI work")
     parser.add_argument("--screenshot", help="Save the main window to PNG and exit")
     parser.add_argument("--remote", action="store_true", help="Open a mock remote stream")
+    parser.add_argument("--dialog", choices=["config", "key", "discovery", "computer", "files", "run", "room"])
     args = parser.parse_args()
 
     QQuickStyle.setStyle("Material")
@@ -49,6 +50,8 @@ def main() -> int:
     window.show()
     if args.remote:
         backend.openMockRemote()
+    if args.dialog:
+        QTimer.singleShot(300, lambda: window.setProperty("requestedDialog", args.dialog))
 
     if args.screenshot:
         target = Path(args.screenshot)
