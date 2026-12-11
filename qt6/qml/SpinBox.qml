@@ -92,13 +92,18 @@ T.SpinBox {
     }
 
     down.indicator: Rectangle {
-        x: control.mirrored ? parent.width - width : 0
+        x: control.mirrored ? control.width - width : 0
         height: control.height
-        implicitWidth: 40
-        implicitHeight: 40
-        color: control.down.pressed ? control.palette.mid : control.palette.button
-        border.color: enabled ? control.palette.text : control.palette.mid
-        border.width: Qt.styleHints.accessibility.contrastPreference === Qt.HighContrast ? 1 : 0
+        implicitWidth: 30
+        implicitHeight: 28
+        radius: 3
+        border.width: 1
+        border.color: control.down.pressed ? "#7A96B5" : "#9DB2CC"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: control.down.pressed ? "#DCE6F2" : "#FFFFFF" }
+            GradientStop { position: 0.55; color: control.down.pressed ? "#CFDAE8" : "#F1F5FB" }
+            GradientStop { position: 1.0; color: control.down.pressed ? "#C4D2E3" : "#DCE6F2" }
+        }
 
         Rectangle {
             x: (parent.width - width) / 2
