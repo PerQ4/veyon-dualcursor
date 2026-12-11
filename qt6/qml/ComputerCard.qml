@@ -11,10 +11,15 @@ Rectangle {
 
     width: 300
     height: 224
-    radius: 0
+    radius: 4
     color: computer.selected ? Theme.highlight : Theme.face
     border.width: 1
-    border.color: Theme.dark
+    border.color: computer.selected ? Theme.title : "#7A96B5"
+    gradient: Gradient {
+        GradientStop { position: 0.0; color: computer.selected ? "#6FA8F5" : "#FFFFFF" }
+        GradientStop { position: 0.45; color: computer.selected ? "#316AC5" : "#F5F3EA" }
+        GradientStop { position: 1.0; color: computer.selected ? "#1B4F9C" : "#D6D2C2" }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -60,7 +65,7 @@ Rectangle {
         Label {
             Layout.fillWidth: true
             text: computer.meta
-            color: computer.selected ? Theme.highlightText : Theme.shadow
+            color: computer.selected ? "#FFFFFF" : "#1A1A1A"
             font.pixelSize: 11
             elide: Text.ElideRight
         }

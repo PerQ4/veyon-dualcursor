@@ -20,7 +20,7 @@ Rectangle {
 
         Label {
             text: "Классы и компьютеры"
-            color: Theme.text
+            color: Theme.title
             font.pixelSize: 16
             font.bold: true
         }
@@ -60,8 +60,13 @@ Rectangle {
             delegate: Rectangle {
                 width: computerList.width
                 height: 40
-                radius: 0
-                color: modelData.selected ? Theme.highlight : Theme.window
+                radius: 3
+                color: modelData.selected ? Theme.highlight : "transparent"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: modelData.selected ? "#6FA8F5" : "#00000000" }
+                    GradientStop { position: 0.5; color: modelData.selected ? "#316AC5" : "#00000000" }
+                    GradientStop { position: 1.0; color: modelData.selected ? "#1B4F9C" : "#00000000" }
+                }
 
                 RowLayout {
                     anchors.fill: parent

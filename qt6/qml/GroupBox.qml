@@ -29,7 +29,8 @@ T.GroupBox {
         text: control.title
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
-        color: Theme.text
+        color: Theme.title
+        font.bold: true
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -40,7 +41,7 @@ T.GroupBox {
         height: parent.height - control.topPadding + control.bottomPadding
         color: "transparent"
         border.width: 1
-        border.color: Theme.shadow
+        border.color: "#7A96B5"
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1

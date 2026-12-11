@@ -25,12 +25,22 @@ T.Dialog {
         color: Theme.face
         border.width: 1
         border.color: Theme.dark
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#FFFFFF" }
+            GradientStop { position: 0.35; color: Theme.face }
+            GradientStop { position: 1.0; color: "#D6D2C2" }
+        }
     }
 
     header: Rectangle {
         visible: control.title !== ""
-        height: visible ? 26 : 0
+        height: visible ? 28 : 0
         color: Theme.title
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#0058EE" }
+            GradientStop { position: 0.55; color: "#2E6BC4" }
+            GradientStop { position: 1.0; color: "#3A6EA5" }
+        }
         Label {
             anchors.fill: parent
             anchors.leftMargin: 6
@@ -51,7 +61,7 @@ T.Dialog {
     }
 
     T.Overlay.modal: Rectangle {
-        color: "#55000000"
+        color: "#55316AC5"
     }
 
     T.Overlay.modeless: Rectangle {

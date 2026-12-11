@@ -7,7 +7,7 @@ import "."
 Dialog {
     id: roomDialog
     title: "Новый класс"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 420

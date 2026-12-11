@@ -88,6 +88,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Button {
                         text: "Подключиться по ключу"
+                        highlighted: true
                         onClicked: backend.applyKey(keyField.text)
                     }
                     Item { Layout.fillWidth: true }
@@ -161,6 +162,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Button {
                         text: "Подключиться"
+                        highlighted: true
                         onClicked: backend.connectManual(hostField.text, teacherPort.value, autoConnect.checked)
                     }
                     Button {
@@ -193,7 +195,7 @@ ApplicationWindow {
         Label {
             Layout.fillWidth: true
             text: backend.statusText
-            color: Theme.shadow
+            color: Theme.muted
             font.pixelSize: 11
             elide: Text.ElideRight
         }

@@ -8,7 +8,7 @@ import "."
 Dialog {
     id: keyDialog
     title: "Единый ключ подключения"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 720
@@ -65,7 +65,7 @@ Dialog {
         Label {
             Layout.fillWidth: true
             text: "Секретный идентификатор: " + backend.configMap.auth_key
-            color: Theme.shadow
+            color: Theme.muted
             font.pixelSize: 11
             elide: Text.ElideRight
         }

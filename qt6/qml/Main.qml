@@ -50,7 +50,7 @@ ApplicationWindow {
             spacing: 3
 
             ToolbarButton { text: "Мониторинг"; onClicked: backend.pollNow() }
-            ToolbarButton { text: "Управление"; onClicked: backend.openSelectedRemote(false) }
+            ToolbarButton { text: "Управление"; highlighted: true; onClicked: backend.openSelectedRemote(false) }
             ToolbarButton { text: "Просмотр"; onClicked: backend.openSelectedRemote(true) }
 
             ToolbarButton {
@@ -141,9 +141,13 @@ ApplicationWindow {
     }
 
     footer: Rectangle {
-        height: 36
+        height: 38
         color: Theme.face
-        border.color: Theme.shadow
+        border.color: Theme.title
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#FFFFFF" }
+            GradientStop { position: 1.0; color: "#D6E4F7" }
+        }
 
         RowLayout {
             anchors.fill: parent
@@ -151,11 +155,11 @@ ApplicationWindow {
             anchors.rightMargin: 12
             spacing: 18
 
-            Label { text: "Компьютеров: " + backend.totalCount; color: Theme.shadow; font.pixelSize: 12 }
+            Label { text: "Компьютеров: " + backend.totalCount; color: Theme.muted; font.pixelSize: 12 }
             Label { text: "Онлайн: " + backend.onlineCount; color: Theme.green; font.pixelSize: 12 }
             Label { text: "Выбрано: " + backend.selectedCount; color: Theme.title; font.pixelSize: 12 }
             Item { Layout.fillWidth: true }
-            Label { text: backend.statusText; color: Theme.shadow; font.pixelSize: 12; elide: Text.ElideRight }
+            Label { text: backend.statusText; color: Theme.muted; font.pixelSize: 12; elide: Text.ElideRight }
             Label { text: "Qt 6 / QML"; color: Theme.title; font.pixelSize: 11; font.bold: true }
         }
     }
@@ -163,7 +167,7 @@ ApplicationWindow {
     Dialog {
         id: messageDialog
         title: "Сообщение ученикам"
-        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 520
@@ -189,7 +193,7 @@ ApplicationWindow {
     Dialog {
         id: errorDialog
         title: "Ошибка"
-        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+        background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
         modal: true
         anchors.centerIn: parent
         width: 480

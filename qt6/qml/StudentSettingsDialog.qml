@@ -47,7 +47,7 @@ Dialog {
                 TextField { id: authKey; text: settingsDialog.draft.auth_key || ""; Layout.fillWidth: true }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.muted }
 
             Label {
                 text: "Курсор учителя"
@@ -74,7 +74,7 @@ Dialog {
             CheckBox { id: autoShow; checked: !!settingsDialog.draft.auto_show_cursor_on_connect; text: "Показывать при подключении" }
             CheckBox { id: ripple; checked: !!settingsDialog.draft.show_click_ripple; text: "Анимация клика" }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.muted }
 
             Label {
                 text: "Безопасность"
@@ -91,7 +91,7 @@ Dialog {
                 TextField { id: pinField; text: settingsDialog.draft.emergency_unlock_pin || "0000"; Layout.fillWidth: true }
             }
 
-            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.shadow }
+            Rectangle { Layout.fillWidth: true; height: 1; color: Theme.muted }
 
             Label {
                 text: "Папка файлов:"

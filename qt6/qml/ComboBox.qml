@@ -42,9 +42,14 @@ T.ComboBox {
         y: control.topPadding + (control.availableHeight - height) / 2
         width: 18
         height: Math.max(18, control.availableHeight - 4)
+        radius: 2
         color: Theme.face
-        border.width: 0
-        Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: Theme.shadow }
+        border.width: 1
+        border.color: "#7A96B5"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#FFFFFF" }
+            GradientStop { position: 1.0; color: "#C9DDF5" }
+        }
         Text {
             anchors.centerIn: parent
             text: "▼"
@@ -94,9 +99,14 @@ T.ComboBox {
     background: Rectangle {
         implicitWidth: 140
         implicitHeight: 28
+        radius: 2
         color: Theme.face
         border.width: 1
-        border.color: control.visualFocus ? Theme.dark : Theme.shadow
+        border.color: control.visualFocus ? Theme.title : "#7A96B5"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#FFFFFF" }
+            GradientStop { position: 1.0; color: "#D6E4F7" }
+        }
     }
 
     popup: T.Popup {

@@ -7,7 +7,7 @@ import "."
 Dialog {
     id: computerDialog
     title: editing ? "Редактировать компьютер" : "Добавить компьютер"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 520

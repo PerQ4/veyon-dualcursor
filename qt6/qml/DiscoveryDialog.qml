@@ -7,7 +7,7 @@ import "."
 Dialog {
     id: discoveryDialog
     title: "Поиск компьютеров в LAN"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 680
@@ -51,7 +51,7 @@ Dialog {
                 text: backend.discoveryRunning
                       ? "Сканирование сети..."
                       : "Найдено: " + backend.discoveryResults.length
-                color: Theme.shadow
+                color: Theme.muted
             }
             BusyIndicator {
                 running: backend.discoveryRunning
@@ -99,7 +99,7 @@ Dialog {
                         }
                         Label {
                             text: modelData.username + "  " + modelData.os + "  [" + modelData.via + "]"
-                            color: Theme.shadow
+                            color: Theme.muted
                             font.pixelSize: 11
                         }
                     }

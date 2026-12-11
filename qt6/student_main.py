@@ -19,7 +19,7 @@ from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon  # noqa: E402
 
 from qt6.student_backend import StudentBackend  # noqa: E402
-from qt6.theme import win98_palette  # noqa: E402
+from qt6.theme import xp_palette  # noqa: E402
 
 
 def main() -> int:
@@ -30,7 +30,7 @@ def main() -> int:
 
     QQuickStyle.setStyle("Basic")
     app = QApplication(sys.argv)
-    app.setPalette(win98_palette())
+    app.setPalette(xp_palette())
     app.setApplicationName("Veyon DualCursor 3.0 — Ученик (Qt 6/QML)")
     app.setOrganizationName("Veyon DualCursor")
 

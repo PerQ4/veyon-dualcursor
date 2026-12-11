@@ -23,9 +23,14 @@ T.TabButton {
     }
 
     background: Rectangle {
-        color: control.checked ? Theme.face : "#b0b0b0"
+        radius: 3
+        color: control.checked ? Theme.face : "#C9DDF5"
         border.width: 1
-        border.color: Theme.shadow
+        border.color: control.checked ? Theme.title : "#7A96B5"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: control.checked ? "#FFFFFF" : "#EAF3FF" }
+            GradientStop { position: 1.0; color: control.checked ? Theme.face : "#C9DDF5" }
+        }
         Rectangle {
             visible: control.checked
             anchors.left: parent.left

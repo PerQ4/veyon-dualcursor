@@ -36,21 +36,22 @@ T.TextArea {
 
     background: Rectangle {
         color: Theme.field
+        radius: 2
         border.width: 1
-        border.color: control.activeFocus ? Theme.dark : Theme.shadow
+        border.color: control.activeFocus ? Theme.title : "#7A96B5"
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.right: parent.right
             height: 1
-            color: Theme.shadow
+            color: Theme.muted
         }
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             width: 1
-            color: Theme.shadow
+            color: Theme.muted
         }
     }
 

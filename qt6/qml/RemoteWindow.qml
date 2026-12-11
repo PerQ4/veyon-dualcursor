@@ -52,7 +52,7 @@ ApplicationWindow {
             }
             Label {
                 text: backend.remoteWidth + "×" + backend.remoteHeight
-                color: Theme.shadow
+                color: Theme.muted
                 font.pixelSize: 12
             }
             Item { Layout.fillWidth: true }
@@ -135,7 +135,7 @@ ApplicationWindow {
             anchors.centerIn: parent
             visible: backend.remoteRevision < 1
             text: "Ожидание видеопотока..."
-            color: Theme.shadow
+            color: Theme.muted
             font.pixelSize: 15
         }
     }

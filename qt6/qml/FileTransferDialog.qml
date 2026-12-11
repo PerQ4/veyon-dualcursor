@@ -8,7 +8,7 @@ import "."
 Dialog {
     id: fileDialog
     title: "Передача файлов"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 760
@@ -63,7 +63,7 @@ Dialog {
                 spacing: 10
                 Label {
                     text: "Файл будет отправлен выбранным или всем онлайн-ПК."
-                    color: Theme.shadow
+                    color: Theme.muted
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -79,6 +79,7 @@ Dialog {
                 }
                 Button {
                     text: "Отправить"
+                    highlighted: true
                     onClicked: backend.pushFile(sendPath.text)
                 }
                 ProgressBar {
@@ -143,7 +144,7 @@ Dialog {
                             }
                             Label {
                                 text: modelData.is_dir ? "папка" : Math.round(modelData.size / 1024) + " KiB"
-                                color: Theme.shadow
+                                color: Theme.muted
                                 font.pixelSize: 11
                             }
                         }

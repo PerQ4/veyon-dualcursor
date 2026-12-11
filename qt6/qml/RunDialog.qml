@@ -7,7 +7,7 @@ import "."
 Dialog {
     id: runDialog
     title: "Запуск программы / URL"
-    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.shadow; border.width: 1 }
+    background: Rectangle { color: Theme.face; radius: 12; border.color: Theme.muted; border.width: 1 }
     modal: true
     anchors.centerIn: parent
     width: 560
@@ -19,7 +19,7 @@ Dialog {
 
         Label {
             text: "Команда выполнится на выбранных/всех онлайн-ПК."
-            color: Theme.shadow
+            color: Theme.muted
         }
         TextField {
             id: commandField

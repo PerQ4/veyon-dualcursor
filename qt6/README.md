@@ -70,15 +70,15 @@ qt6/
 
 ## Тема
 
-По умолчанию используется отдельная **Windows 98 / pixel** тема:
+По умолчанию используется отдельная **Windows XP / Luna-inspired pixel** тема:
 
 - `Theme.js` — палитра и шрифт;
 - локальные `Button.qml`, `TextField.qml`, `CheckBox.qml`, `Dialog.qml`,
   `ComboBox.qml`, `ToolBar.qml`, `TabButton.qml` и др. — пиксельные контролы
   с 3D-рамками;
-- `QPalette` в `qt6/theme.py` задаёт Win98-цвета для остальных Qt Controls.
+- `QPalette` в `qt6/theme.py` задаёт XP/Luna-цвета для остальных Qt Controls.
 
-Тёмная Material-тема больше не является темой по умолчанию: Win98 вынесен
+Тёмная Material-тема больше не является темой по умолчанию: XP/Luna вынесен
 в отдельный слой, который можно заменить/переопределить.
 
 ## Что дальше

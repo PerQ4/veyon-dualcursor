@@ -25,22 +25,23 @@ T.CheckBox {
         x: control.text ? (control.mirrored ? control.width - width - control.rightPadding : control.leftPadding) : control.leftPadding + (control.availableWidth - width) / 2
         y: control.topPadding + (control.availableHeight - height) / 2
         color: Theme.field
+        radius: 2
         border.width: 1
-        border.color: Theme.shadow
+        border.color: "#7A96B5"
 
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             width: parent.width
             height: 1
-            color: Theme.shadow
+            color: Theme.muted
         }
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             width: 1
             height: parent.height
-            color: Theme.shadow
+            color: Theme.muted
         }
 
         Text {
