@@ -20,6 +20,18 @@ docs/            # анализ и роадмап
 `src/` — исходная распаковка архива (Teacher/Student Edition). Рабочая версия —
 `app/`: дублирование `core` устранено, Teacher и Student используют один `app/core`.
 
+## Готовые сборки (Windows)
+
+Собранные `.exe` для Windows x64 публикуются в
+[GitHub Releases](https://github.com/PerQ4/veyon-dualcursor/releases):
+
+- `VeyonTeacherQt6-*-windows-x64.zip` — учительский пульт;
+- `VeyonStudentQt6-*-windows-x64.zip` — агент ученика;
+- `SHA256SUMS.txt` — контрольные суммы.
+
+Сборка не подписана сертификатом, поэтому SmartScreen может предупредить.
+Rust-ядро, Qt 6, QML-тема и иконки уже включены в exe.
+
 ## Запуск (Windows)
 
 ```powershell
