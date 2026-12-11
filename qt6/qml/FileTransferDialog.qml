@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -90,7 +89,7 @@ Dialog {
                     }
                     Button {
                         text: "Выбрать..."
-                        onClicked: sendFileDialog.open()
+                        onClicked: sendFileDialog.openPicker(backend.homePath())
                     }
                 }
                 Button {
@@ -196,10 +195,9 @@ Dialog {
 
     standardButtons: Dialog.Close
 
-    FileDialog {
+    FilePickerDialog {
         id: sendFileDialog
-        title: "Выбрать файл"
-        fileMode: FileDialog.OpenFile
-        onAccepted: sendPath.text = selectedFile
+        mode: "open"
+        onAcceptedPath: sendPath.text = path
     }
 }

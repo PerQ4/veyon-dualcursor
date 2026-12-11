@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -37,6 +36,11 @@ Dialog {
     }
 
     onOpened: draft = backend.configMap
+
+    function openFolderPicker() {
+        folderTarget = shotsDir
+        folderPicker.openPicker(shotsDir.text)
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -100,7 +104,7 @@ Dialog {
                             text: "Обзор..."
                             onClicked: {
                                 configDialog.folderTarget = shotsDir
-                                folderDialog.open()
+                                folderPicker.openPicker(shotsDir.text)
                             }
                         }
                     }
@@ -113,7 +117,7 @@ Dialog {
                             text: "Обзор..."
                             onClicked: {
                                 configDialog.folderTarget = filesDir
-                                folderDialog.open()
+                                folderPicker.openPicker(filesDir.text)
                             }
                         }
                     }
@@ -165,12 +169,12 @@ Dialog {
         }
     }
 
-    FolderDialog {
-        id: folderDialog
-        title: "Выберите папку"
-        onAccepted: {
+    FilePickerDialog {
+        id: folderPicker
+        mode: "folder"
+        onAcceptedPath: {
             if (configDialog.folderTarget)
-                configDialog.folderTarget.text = backend.localPath(selectedFolder)
+                configDialog.folderTarget.text = path
         }
     }
 

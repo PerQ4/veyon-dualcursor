@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
-import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -99,7 +98,7 @@ ApplicationWindow {
                     }
                     Button {
                         text: "Файл .vkey"
-                        onClicked: keyFileDialog.open()
+                        onClicked: keyFileDialog.openPicker(backend.homePath())
                     }
                 }
                 RowLayout {
@@ -254,13 +253,12 @@ ApplicationWindow {
 
     StudentSettingsDialog { id: settingsDialog }
 
-    FileDialog {
+    FilePickerDialog {
         id: keyFileDialog
-        title: "Загрузить .vkey"
-        fileMode: FileDialog.OpenFile
-        nameFilters: ["Veyon Key Files (*.vkey)", "All Files (*)"]
-        onAccepted: {
-            if (backend.loadKeyFile(selectedFile))
+        mode: "open"
+        filters: ["*.vkey", "*"]
+        onAcceptedPath: {
+            if (backend.loadKeyFile(path))
                 keyField.text = ""
         }
     }

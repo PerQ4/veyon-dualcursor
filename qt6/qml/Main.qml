@@ -28,6 +28,10 @@ ApplicationWindow {
         else if (requestedDialog === "run") runDialog.open()
         else if (requestedDialog === "room") roomDialog.open()
         else if (requestedDialog === "power") powerMenu.open()
+        else if (requestedDialog === "filepicker") {
+            configDialog.open()
+            configDialog.openFolderPicker()
+        }
         else if (requestedDialog === "error") {
             errorDialog.text = "Тестовая ошибка: не удалось подключиться к ученику."
             errorDialog.open()

@@ -160,6 +160,26 @@ class StudentBackend(QObject):
     def localPath(self, path: str) -> str:  # noqa: N802
         return QUrl(path).toLocalFile() if path.startswith("file:") else path
 
+    @Slot(result=str)
+    def homePath(self) -> str:  # noqa: N802
+        import os
+
+        return os.path.expanduser("~")
+
+    @Slot(str, result=str)
+    def pathToUrl(self, path: str) -> str:  # noqa: N802
+        return QUrl.fromLocalFile(path).toString()
+
+    @Slot(str, result=str)
+    def urlToPath(self, url: str) -> str:  # noqa: N802
+        return QUrl(url).toLocalFile()
+
+    @Slot(str, str, result=str)
+    def joinPath(self, directory: str, name: str) -> str:  # noqa: N802
+        import os
+
+        return os.path.join(directory, name)
+
     @Slot(str)
     def applyKey(self, text: str) -> None:  # noqa: N802
         try:

@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Dialogs
 import "Theme.js" as Theme
 import "."
 
@@ -53,11 +52,11 @@ Dialog {
             }
             Button {
                 text: "Сохранить .vkey"
-                onClicked: saveKeyDialog.open()
+                onClicked: saveKeyDialog.openPicker(backend.homePath())
             }
             Button {
                 text: "Загрузить .vkey"
-                onClicked: loadKeyDialog.open()
+                onClicked: loadKeyDialog.openPicker(backend.homePath())
             }
             Item { Layout.fillWidth: true }
         }
@@ -73,22 +72,20 @@ Dialog {
 
     standardButtons: Dialog.Close
 
-    FileDialog {
+    FilePickerDialog {
         id: saveKeyDialog
-        title: "Сохранить ключ"
-        fileMode: FileDialog.SaveFile
-        defaultSuffix: "vkey"
-        nameFilters: ["Veyon Key Files (*.vkey)"]
-        onAccepted: backend.saveKeyFile(selectedFile)
+        mode: "save"
+        suggestedName: "classroom.vkey"
+        filters: ["*.vkey"]
+        onAcceptedPath: backend.saveKeyFile(path)
     }
 
-    FileDialog {
+    FilePickerDialog {
         id: loadKeyDialog
-        title: "Загрузить ключ"
-        fileMode: FileDialog.OpenFile
-        nameFilters: ["Veyon Key Files (*.vkey)", "All Files (*)"]
-        onAccepted: {
-            if (backend.loadKeyFile(selectedFile))
+        mode: "open"
+        filters: ["*.vkey", "*"]
+        onAcceptedPath: {
+            if (backend.loadKeyFile(path))
                 keyDialog.token = backend.currentKey()
         }
     }
