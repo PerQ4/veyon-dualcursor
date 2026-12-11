@@ -11,7 +11,7 @@ ApplicationWindow {
     minimumWidth: 1100
     minimumHeight: 700
     visible: true
-    title: "Veyon DualCursor — Qt 6/QML"
+    title: "Veyon DualCursor 3.0 — Qt 6/QML"
     color: "#0B1120"
 
     Material.theme: Material.Dark

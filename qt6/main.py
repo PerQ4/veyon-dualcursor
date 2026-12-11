@@ -30,7 +30,7 @@ def main() -> int:
 
     QQuickStyle.setStyle("Material")
     app = QGuiApplication(sys.argv)
-    app.setApplicationName("Veyon DualCursor — Qt 6/QML")
+    app.setApplicationName("Veyon DualCursor 3.0 — Qt 6/QML")
     app.setOrganizationName("Veyon DualCursor")
 
     backend = Backend(mock=args.mock)

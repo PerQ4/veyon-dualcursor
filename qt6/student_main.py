@@ -28,7 +28,7 @@ def main() -> int:
 
     QQuickStyle.setStyle("Material")
     app = QApplication(sys.argv)
-    app.setApplicationName("Veyon DualCursor — Ученик (Qt 6/QML)")
+    app.setApplicationName("Veyon DualCursor 3.0 — Ученик (Qt 6/QML)")
     app.setOrganizationName("Veyon DualCursor")
 
     icon_path = ROOT / "app" / "assets" / "student.ico"
