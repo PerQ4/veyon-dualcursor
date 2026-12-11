@@ -10,7 +10,7 @@ Dialog {
     modal: true
     anchors.centerIn: parent
     width: 640
-    height: 680
+    height: 600
     background: Rectangle { color: Theme.face; border.color: Theme.dark; border.width: 1 }
     property var draft: ({})
 
