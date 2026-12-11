@@ -8,6 +8,7 @@ import QtQuick.Controls.impl
 import QtQuick.Controls.Basic.impl
 import QtQuick.Templates as T
 import "."
+import "Theme.js" as Theme
 
 T.SpinBox {
     id: control
@@ -34,10 +35,11 @@ T.SpinBox {
         clip: width < implicitWidth
         padding: 6
 
-        font: control.font
-        color: control.palette.text
-        selectionColor: control.palette.highlight
-        selectedTextColor: control.palette.highlightedText
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        color: control.enabled ? Theme.text : Theme.disabled
+        selectionColor: Theme.highlight
+        selectedTextColor: Theme.highlightText
         horizontalAlignment: Qt.AlignHCenter
         verticalAlignment: Qt.AlignVCenter
 
@@ -62,25 +64,30 @@ T.SpinBox {
     up.indicator: Rectangle {
         x: control.mirrored ? 0 : control.width - width
         height: control.height
-        implicitWidth: 40
-        implicitHeight: 40
-        color: control.up.pressed ? control.palette.mid : control.palette.button
-        border.color: enabled ? control.palette.text : control.palette.mid
-        border.width: Qt.styleHints.accessibility.contrastPreference === Qt.HighContrast ? 1 : 0
+        implicitWidth: 30
+        implicitHeight: 28
+        radius: 3
+        border.width: 1
+        border.color: control.up.pressed ? "#7A96B5" : "#9DB2CC"
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: control.up.pressed ? "#DCE6F2" : "#FFFFFF" }
+            GradientStop { position: 0.55; color: control.up.pressed ? "#CFDAE8" : "#F1F5FB" }
+            GradientStop { position: 1.0; color: control.up.pressed ? "#C4D2E3" : "#DCE6F2" }
+        }
 
         Rectangle {
             x: (parent.width - width) / 2
             y: (parent.height - height) / 2
             width: parent.width / 3
             height: 2
-            color: enabled ? control.palette.buttonText : control.palette.mid
+            color: enabled ? Theme.text : Theme.disabled
         }
         Rectangle {
             x: (parent.width - width) / 2
             y: (parent.height - height) / 2
             width: 2
             height: parent.width / 3
-            color: enabled ? control.palette.buttonText : control.palette.mid
+            color: enabled ? Theme.text : Theme.disabled
         }
     }
 
@@ -98,17 +105,15 @@ T.SpinBox {
             y: (parent.height - height) / 2
             width: parent.width / 3
             height: 2
-            color: enabled ? control.palette.buttonText : control.palette.mid
+            color: enabled ? Theme.text : Theme.disabled
         }
     }
 
     background: Rectangle {
         implicitWidth: 140
-        color: enabled ? control.palette.base : control.palette.button
-        border.color: {
-            if (Qt.styleHints.accessibility.contrastPreference !== Qt.HighContrast)
-                return control.palette.button
-            return enabled ? control.palette.text : control.palette.mid
-        }
+        radius: 3
+        color: Theme.field
+        border.width: 1
+        border.color: Theme.border
     }
 }

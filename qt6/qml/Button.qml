@@ -4,8 +4,8 @@ import "Theme.js" as Theme
 
 T.Button {
     id: control
-    implicitWidth: Math.max(82, textMetrics.width + 20)
-    implicitHeight: 28
+    implicitWidth: Math.max(84, textMetrics.width + 22)
+    implicitHeight: 30
     padding: 0
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
@@ -20,7 +20,7 @@ T.Button {
     contentItem: Text {
         text: control.text
         color: control.enabled
-               ? (control.highlighted ? Theme.highlightText : Theme.text)
+               ? (control.highlighted ? "#FFFFFF" : Theme.text)
                : Theme.disabled
         font: control.font
         horizontalAlignment: Text.AlignHCenter
@@ -30,17 +30,36 @@ T.Button {
     }
 
     background: Rectangle {
-        implicitWidth: 82
-        implicitHeight: 28
+        implicitWidth: 84
+        implicitHeight: 30
         radius: 4
         border.width: 1
-        color: control.highlighted
-               ? (control.down ? "#1E4F9C" : (control.hovered ? "#3A7BDE" : Theme.accent))
-               : (control.down ? "#E2E8F0" : (control.hovered ? "#F8FBFF" : Theme.surfaceAlt))
         border.color: control.highlighted
-                      ? "#1E4F9C"
-                      : (control.hovered ? "#7BA7E0" : Theme.border)
+                      ? "#174A94"
+                      : (control.down ? "#7A96B5" : (control.hovered ? "#6D9BD6" : "#9DB2CC"))
 
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: control.highlighted
+                       ? (control.down ? "#1B4F9C" : (control.hovered ? "#7DB3FA" : "#5A9BF5"))
+                       : (control.down ? "#DCE6F2" : (control.hovered ? "#FFFFFF" : "#FBFDFF"))
+            }
+            GradientStop {
+                position: 0.48
+                color: control.highlighted
+                       ? (control.down ? "#2E6BC4" : "#3A7BDE")
+                       : (control.down ? "#CFDAE8" : "#F1F5FB")
+            }
+            GradientStop {
+                position: 1.0
+                color: control.highlighted
+                       ? (control.down ? "#3A7BDE" : "#1B4F9C")
+                       : (control.down ? "#C4D2E3" : "#DCE6F2")
+            }
+        }
+
+        // XP-like light top edge
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
@@ -48,7 +67,20 @@ T.Button {
             anchors.margins: 1
             height: 1
             radius: 3
-            color: control.highlighted ? "#8FB8F0" : "#FFFFFF"
+            color: control.highlighted ? "#A8CCFF" : "#FFFFFF"
+            opacity: control.down ? 0.25 : 0.95
+        }
+
+        // Darker bottom edge gives the button weight without a shadow effect.
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 1
+            height: 1
+            radius: 3
+            color: control.highlighted ? "#123A75" : "#B8C7DA"
+            opacity: control.down ? 0.35 : 0.9
         }
     }
 }

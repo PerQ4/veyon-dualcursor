@@ -24,16 +24,22 @@ T.TabButton {
 
     background: Rectangle {
         radius: 3
-        color: control.checked ? Theme.surface : Theme.surfaceAlt
         border.width: 1
         border.color: control.checked ? Theme.accent : Theme.border
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: control.checked ? "#FFFFFF" : "#F4F8FE" }
+            GradientStop { position: 0.55; color: control.checked ? Theme.surface : "#E4EDF9" }
+            GradientStop { position: 1.0; color: control.checked ? Theme.surfaceAlt : "#CFDDEF" }
+        }
         Rectangle {
-            visible: control.checked
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
+            anchors.margins: 1
             height: 1
-            color: Theme.light
+            radius: 2
+            color: "#FFFFFF"
+            opacity: control.checked ? 1.0 : 0.7
         }
     }
 }
