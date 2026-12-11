@@ -65,22 +65,48 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: |
-          $teacher = "$env:RUNNER_TEMP\teacher.png"
-          $student = "$env:RUNNER_TEMP\student.png"
-          $teacherPicker = "$env:RUNNER_TEMP\teacher-picker.png"
-          $studentPicker = "$env:RUNNER_TEMP\student-picker.png"
+          function Test-VeyonApp {
+            param(
+              [string]$Exe,
+              [string[]]$Arguments,
+              [string]$Screenshot,
+              [string]$Label
+            )
+            $process = Start-Process -FilePath $Exe -ArgumentList $Arguments `
+              -Wait -PassThru -NoNewWindow
+            Write-Host "$Label exit code: $($process.ExitCode)"
+            if ($process.ExitCode -ne 0) {
+              throw "$Label exited with code $($process.ExitCode)"
+            }
+            if (-not (Test-Path $Screenshot)) {
+              throw "$Label screenshot was not created"
+            }
+            Write-Host "$Label screenshot: $Screenshot"
+          }
 
-          .\dist\VeyonTeacherQt6.exe --mock --dialog config --screenshot $teacher
-          if (-not (Test-Path $teacher)) { throw "Teacher screenshot was not created" }
+          Test-VeyonApp ".\dist\VeyonTeacherQt6.exe" `
+            @("--mock", "--dialog", "config", "--screenshot", "$env:RUNNER_TEMP\teacher.png") `
+            "$env:RUNNER_TEMP\teacher.png" "Teacher"
 
-          .\dist\VeyonTeacherQt6.exe --mock --dialog filepicker --screenshot $teacherPicker
-          if (-not (Test-Path $teacherPicker)) { throw "Teacher file picker screenshot was not created" }
+          Test-VeyonApp ".\dist\VeyonTeacherQt6.exe" `
+            @("--mock", "--dialog", "filepicker", "--screenshot", "$env:RUNNER_TEMP\teacher-picker.png") `
+            "$env:RUNNER_TEMP\teacher-picker.png" "Teacher file picker"
 
-          .\dist\VeyonStudentQt6.exe --dialog settings --screenshot $student
-          if (-not (Test-Path $student)) { throw "Student screenshot was not created" }
+          Test-VeyonApp ".\dist\VeyonStudentQt6.exe" `
+            @("--dialog", "settings", "--screenshot", "$env:RUNNER_TEMP\student.png") `
+            "$env:RUNNER_TEMP\student.png" "Student"
 
-          .\dist\VeyonStudentQt6.exe --dialog filepicker --screenshot $studentPicker
-          if (-not (Test-Path $studentPicker)) { throw "Student file picker screenshot was not created" }
+          Test-VeyonApp ".\dist\VeyonStudentQt6.exe" `
+            @("--dialog", "filepicker", "--screenshot", "$env:RUNNER_TEMP\student-picker.png") `
+            "$env:RUNNER_TEMP\student-picker.png" "Student file picker"
+
+      - name: Upload smoke-test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: veyon-qt6-windows-smoke-${{ inputs.tag || github.ref_name }}
+          path: ${{ runner.temp }}/*.png
+          if-no-files-found: ignore
 
       - name: Package release archives
         shell: pwsh
